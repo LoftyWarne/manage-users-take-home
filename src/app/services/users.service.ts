@@ -11,8 +11,8 @@ import {
   query,
   serverTimestamp,
 } from '@angular/fire/firestore';
-import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
 import { Role, User, UserWrite } from '../models/user';
 
 @Injectable({ providedIn: 'root' })
@@ -31,9 +31,17 @@ export class UsersService {
   private readonly _loading = signal(true);
   readonly loading = this._loading.asReadonly();
 
-  readonly users = toSignal(this.queryUsers().pipe(tap(() => this._loading.set(false))), {
-    initialValue: [] as User[],
-  });
+  readonly users = toSignal(
+    this.queryUsers().pipe(
+      tap(() => this._loading.set(false)),
+      catchError((err) => {
+        this._loading.set(false);
+        console.error('[UsersService] Firestore error:', err);
+        return of([] as User[]);
+      }),
+    ),
+    { initialValue: [] as User[] },
+  );
 
   async addUser(username: string, role: Role): Promise<void> {
     const data: UserWrite = {
