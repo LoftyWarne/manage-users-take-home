@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { provideZonelessChangeDetection } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { of } from 'rxjs';
 import { Timestamp } from '@angular/fire/firestore';
 import { UsersComponent } from './users.component';
 import { UsersService } from '../../services/users.service';
@@ -16,11 +19,23 @@ const makeUser = (id: string, username: string): User => ({
 
 describe('UsersComponent Integration', () => {
   let fixture: ComponentFixture<UsersComponent>;
+  let dialogSpy: jasmine.SpyObj<MatDialog>;
+  let snackBarSpy: jasmine.SpyObj<MatSnackBar>;
+  let addUserSpy: jasmine.Spy;
 
   function setup(users: User[], loading = false): void {
+    addUserSpy = jasmine.createSpy('addUser').and.returnValue(Promise.resolve());
+    dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
+    snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
+
+    // Default: simulate an immediately-cancelled dialog
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    dialogSpy.open.and.returnValue({ afterClosed: () => of(undefined) } as any);
+
     const mockService = {
       users: signal(users),
       loading: signal(loading),
+      addUser: addUserSpy,
     };
 
     TestBed.configureTestingModule({
@@ -28,6 +43,8 @@ describe('UsersComponent Integration', () => {
       providers: [
         provideZonelessChangeDetection(),
         { provide: UsersService, useValue: mockService },
+        { provide: MatDialog, useValue: dialogSpy },
+        { provide: MatSnackBar, useValue: snackBarSpy },
       ],
     });
 
@@ -46,5 +63,46 @@ describe('UsersComponent Integration', () => {
     expect(rows.length).toBe(2);
     expect(fixture.nativeElement.textContent).toContain('alice');
     expect(fixture.nativeElement.textContent).toContain('bob');
+  });
+
+  it('INT-03: clicking "Add User" opens the dialog', () => {
+    setup([]);
+    fixture.nativeElement.querySelector('[aria-label="Add user"]').click();
+    expect(dialogSpy.open).toHaveBeenCalled();
+  });
+
+  it('INT-04: successful add shows success snackbar', async () => {
+    setup([]);
+    dialogSpy.open.and.returnValue({
+      afterClosed: () => of({ username: 'alice', role: 'viewer' }),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+
+    fixture.nativeElement.querySelector('[aria-label="Add user"]').click();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(snackBarSpy.open).toHaveBeenCalledWith('User added', 'Close', jasmine.any(Object));
+  });
+
+  it('INT-05: failed add shows error snackbar', async () => {
+    setup([]);
+    addUserSpy.and.returnValue(Promise.reject(new Error('fail')));
+    dialogSpy.open.and.returnValue({
+      afterClosed: () => of({ username: 'alice', role: 'viewer' }),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+
+    fixture.nativeElement.querySelector('[aria-label="Add user"]').click();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(snackBarSpy.open).toHaveBeenCalledWith(
+      'Failed to add user',
+      'Close',
+      jasmine.any(Object),
+    );
   });
 });

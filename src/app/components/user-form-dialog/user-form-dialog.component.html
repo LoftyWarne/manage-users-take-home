@@ -1,0 +1,35 @@
+<h2 mat-dialog-title>{{ isEditMode ? 'Edit User' : 'Add User' }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form">
+    <mat-form-field appearance="outline">
+      <mat-label>Username</mat-label>
+      <input matInput formControlName="username" autocomplete="off" cdkFocusInitial />
+      @if (form.controls.username.hasError('required')) {
+        <mat-error>Username is required</mat-error>
+      } @else if (form.controls.username.hasError('minlength')) {
+        <mat-error>Minimum 2 characters</mat-error>
+      } @else if (form.controls.username.hasError('maxlength')) {
+        <mat-error>Maximum 50 characters</mat-error>
+      } @else if (form.controls.username.hasError('pattern')) {
+        <mat-error>Only letters, numbers, underscores, dots, and hyphens allowed</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Role</mat-label>
+      <mat-select formControlName="role">
+        @for (role of roles; track role) {
+          <mat-option [value]="role">{{ role }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">Cancel</button>
+  <button mat-flat-button color="primary" [disabled]="form.invalid" (click)="submit()">
+    {{ isEditMode ? 'Save' : 'Add' }}
+  </button>
+</mat-dialog-actions>
