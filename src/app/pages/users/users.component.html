@@ -76,6 +76,14 @@
           >
             <mat-icon>edit</mat-icon>
           </button>
+          <button
+            mat-icon-button
+            aria-label="Delete user"
+            matTooltip="Delete user"
+            (click)="onDelete(user)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
         </td>
       </ng-container>
 
@@ -116,6 +124,14 @@
               (click)="openEditDialog(user)"
             >
               <mat-icon>edit</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              aria-label="Delete user"
+              matTooltip="Delete user"
+              (click)="onDelete(user)"
+            >
+              <mat-icon>delete</mat-icon>
             </button>
           </mat-card-content>
         </mat-card>

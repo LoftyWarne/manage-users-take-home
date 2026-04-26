@@ -13,6 +13,7 @@ import {
   serverTimestamp,
   updateDoc,
 } from '@angular/fire/firestore';
+import { Functions, httpsCallable } from '@angular/fire/functions';
 import { Observable, of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { Role, User, UserWrite } from '../models/user';
@@ -20,6 +21,7 @@ import { Role, User, UserWrite } from '../models/user';
 @Injectable({ providedIn: 'root' })
 export class UsersService {
   private readonly firestore = inject(Firestore);
+  private readonly functions = inject(Functions);
 
   protected queryUsers(): Observable<User[]> {
     const q = query(collection(this.firestore, 'users'), orderBy('createdAt', 'desc'));
@@ -36,6 +38,10 @@ export class UsersService {
 
   protected callSetDisabled(id: string, disabled: boolean): Promise<void> {
     return updateDoc(doc(this.firestore, 'users', id), { disabled });
+  }
+
+  protected callDeleteUser(id: string): Promise<unknown> {
+    return httpsCallable<{ id: string }, { ok: boolean }>(this.functions, 'deleteUser')({ id });
   }
 
   private readonly _loading = signal(true);
@@ -62,6 +68,10 @@ export class UsersService {
 
   async setDisabled(id: string, disabled: boolean): Promise<void> {
     await this.callSetDisabled(id, disabled);
+  }
+
+  async deleteUser(id: string): Promise<void> {
+    await this.callDeleteUser(id);
   }
 
   async addUser(username: string, role: Role): Promise<void> {

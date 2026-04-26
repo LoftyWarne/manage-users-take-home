@@ -23,6 +23,8 @@ describe('UsersService', () => {
   let capturedUpdateData: { username?: string; role?: string } | null;
   let capturedSetDisabledId: string | null;
   let capturedSetDisabledValue: boolean | null;
+  let capturedDeleteId: string | null;
+  let deleteShouldFail: boolean;
 
   @Injectable()
   class TestableUsersService extends UsersService {
@@ -55,6 +57,12 @@ describe('UsersService', () => {
       capturedSetDisabledValue = disabled;
       return Promise.resolve();
     }
+
+    protected override callDeleteUser(id: string): Promise<unknown> {
+      capturedDeleteId = id;
+      if (deleteShouldFail) return Promise.reject(new Error('Function error'));
+      return Promise.resolve({ ok: true });
+    }
   }
 
   beforeEach(() => {
@@ -65,6 +73,8 @@ describe('UsersService', () => {
     capturedUpdateData = null;
     capturedSetDisabledId = null;
     capturedSetDisabledValue = null;
+    capturedDeleteId = null;
+    deleteShouldFail = false;
 
     TestBed.configureTestingModule({
       providers: [
@@ -141,5 +151,15 @@ describe('UsersService', () => {
     await service.setDisabled('user-1', false);
     expect(capturedSetDisabledId).toBe('user-1');
     expect(capturedSetDisabledValue).toBeFalse();
+  });
+
+  it('UST-12: deleteUser(id) invokes the deleteUser callable with { id }', async () => {
+    await service.deleteUser('user-1');
+    expect(capturedDeleteId).toBe('user-1');
+  });
+
+  it('UST-13: deleteUser() surfaces errors from the function', async () => {
+    deleteShouldFail = true;
+    await expectAsync(service.deleteUser('user-1')).toBeRejected();
   });
 });

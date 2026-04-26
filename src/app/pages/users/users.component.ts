@@ -13,6 +13,10 @@ import { MatTableModule } from '@angular/material/table';
 import { MatSlideToggleModule, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
+  ConfirmDialogComponent,
+  ConfirmDialogData,
+} from '../../components/confirm-dialog/confirm-dialog.component';
+import {
   UserFormDialogComponent,
   UserFormDialogData,
   UserFormDialogResult,
@@ -84,6 +88,25 @@ export class UsersComponent {
       this.snackBar.open('User updated', 'Close', { duration: 3000 });
     } catch {
       this.snackBar.open('Failed to update user', 'Close', { duration: 5000 });
+    }
+  }
+
+  async onDelete(user: User): Promise<void> {
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        title: 'Delete user?',
+        message: `This will permanently delete ${user.username}. This cannot be undone.`,
+        confirmText: 'Delete',
+        confirmColor: 'warn',
+      } satisfies ConfirmDialogData,
+    });
+    const confirmed = await firstValueFrom(ref.afterClosed());
+    if (!confirmed) return;
+    try {
+      await this.usersService.deleteUser(user.id);
+      this.snackBar.open('User deleted', 'Close', { duration: 3000 });
+    } catch {
+      this.snackBar.open('Failed to delete user', 'Close', { duration: 5000 });
     }
   }
 

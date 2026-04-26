@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 import { Timestamp } from '@angular/fire/firestore';
 import { UsersComponent } from './users.component';
 import { UsersService } from '../../services/users.service';
+import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog.component';
 import { User } from '../../models/user';
 
 const makeUser = (id: string, username: string): User => ({
@@ -25,10 +26,12 @@ describe('UsersComponent Integration', () => {
   let snackBarSpy: jasmine.SpyObj<MatSnackBar>;
   let addUserSpy: jasmine.Spy;
   let setDisabledSpy: jasmine.Spy;
+  let deleteUserSpy: jasmine.Spy;
 
   function setup(users: User[], loading = false): void {
     addUserSpy = jasmine.createSpy('addUser').and.returnValue(Promise.resolve());
     setDisabledSpy = jasmine.createSpy('setDisabled').and.returnValue(Promise.resolve());
+    deleteUserSpy = jasmine.createSpy('deleteUser').and.returnValue(Promise.resolve());
     dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
     snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
 
@@ -41,6 +44,7 @@ describe('UsersComponent Integration', () => {
       loading: signal(loading),
       addUser: addUserSpy,
       setDisabled: setDisabledSpy,
+      deleteUser: deleteUserSpy,
     };
 
     TestBed.configureTestingModule({
@@ -146,5 +150,39 @@ describe('UsersComponent Integration', () => {
     setup([disabledUser]);
     const row = fixture.nativeElement.querySelector('tr[mat-row]');
     expect(row.classList).toContain('users-page__row--disabled');
+  });
+
+  it('INT-06: clicking delete icon opens the confirm dialog', () => {
+    setup([makeUser('1', 'alice')]);
+    fixture.nativeElement.querySelector('[aria-label="Delete user"]').click();
+    expect(dialogSpy.open).toHaveBeenCalledWith(
+      ConfirmDialogComponent,
+      jasmine.objectContaining({ data: jasmine.objectContaining({ title: 'Delete user?' }) }),
+    );
+  });
+
+  it('INT-07: confirming delete calls deleteUser with user id', async () => {
+    setup([makeUser('1', 'alice')]);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    dialogSpy.open.and.returnValue({ afterClosed: () => of(true) } as any);
+
+    fixture.nativeElement.querySelector('[aria-label="Delete user"]').click();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(deleteUserSpy).toHaveBeenCalledWith('1');
+  });
+
+  it('INT-08: cancelling delete does not call the service', async () => {
+    setup([makeUser('1', 'alice')]);
+    // default: afterClosed returns undefined (cancelled)
+
+    fixture.nativeElement.querySelector('[aria-label="Delete user"]').click();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(deleteUserSpy).not.toHaveBeenCalled();
   });
 });
