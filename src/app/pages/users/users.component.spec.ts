@@ -31,6 +31,7 @@ describe('UsersComponent — filteredUsers computed signal', () => {
           useValue: {
             users: usersSignal,
             loading: signal(false),
+            error: signal(false),
             addUser: () => Promise.resolve(),
           },
         },

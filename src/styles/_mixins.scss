@@ -1,0 +1,14 @@
+@use 'tokens' as *;
+
+@mixin role-chip($role) {
+  @if $role == 'admin' {
+    background-color: $role-admin-bg;
+    color: $role-admin-color;
+  } @else if $role == 'editor' {
+    background-color: $role-editor-bg;
+    color: $role-editor-color;
+  } @else {
+    background-color: $role-viewer-bg;
+    color: $role-viewer-color;
+  }
+}

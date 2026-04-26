@@ -47,11 +47,15 @@ export class UsersService {
   private readonly _loading = signal(true);
   readonly loading = this._loading.asReadonly();
 
+  private readonly _error = signal(false);
+  readonly error = this._error.asReadonly();
+
   readonly users = toSignal(
     this.queryUsers().pipe(
       tap(() => this._loading.set(false)),
       catchError((err) => {
         this._loading.set(false);
+        this._error.set(true);
         console.error('[UsersService] Firestore error:', err);
         return of([] as User[]);
       }),

@@ -1,8 +1,10 @@
+@use 'styles/tokens' as *;
+
 form {
   display: flex;
   flex-direction: column;
-  padding-top: 0.5rem;
-  min-width: 320px;
+  padding-top: $space-sm;
+  min-width: $dialog-min-width;
 }
 
 mat-form-field {

@@ -42,6 +42,7 @@ describe('UsersComponent Integration', () => {
     const mockService = {
       users: signal(users),
       loading: signal(loading),
+      error: signal(false),
       addUser: addUserSpy,
       setDisabled: setDisabledSpy,
       deleteUser: deleteUserSpy,

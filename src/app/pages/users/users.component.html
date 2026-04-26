@@ -1,4 +1,12 @@
 <div class="users-page">
+  @if (error()) {
+    <div class="users-page__error">
+      <mat-icon>error_outline</mat-icon>
+      <span>Failed to load users.</span>
+      <button mat-button (click)="retryLoad()">Retry</button>
+    </div>
+  }
+
   @if (loading()) {
     <div class="users-page__spinner">
       <mat-spinner diameter="48" />
@@ -43,7 +51,9 @@
 
       <ng-container matColumnDef="role">
         <th mat-header-cell *matHeaderCellDef>Role</th>
-        <td mat-cell *matCellDef="let user">{{ user.role }}</td>
+        <td mat-cell *matCellDef="let user">
+          <span class="role-chip role-chip--{{ user.role }}">{{ user.role }}</span>
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="status">
@@ -109,7 +119,9 @@
         <mat-card class="users-page__card" [class.users-page__row--disabled]="user.disabled">
           <mat-card-content>
             <p class="users-page__card-username">{{ user.username }}</p>
-            <p>Role: {{ user.role }}</p>
+            <p>
+              Role: <span class="role-chip role-chip--{{ user.role }}">{{ user.role }}</span>
+            </p>
             <mat-slide-toggle
               [checked]="!user.disabled"
               [attr.aria-label]="user.disabled ? 'Enable user' : 'Disable user'"

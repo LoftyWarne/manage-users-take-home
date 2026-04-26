@@ -49,6 +49,7 @@ export class UsersComponent {
 
   readonly users = this.usersService.users;
   readonly loading = this.usersService.loading;
+  readonly error = this.usersService.error;
 
   readonly searchTerm = signal('');
 
@@ -61,6 +62,10 @@ export class UsersComponent {
   });
 
   readonly displayedColumns = ['username', 'role', 'status', 'createdAt', 'actions'];
+
+  retryLoad(): void {
+    window.location.reload();
+  }
 
   onSearchInput(event: Event): void {
     this.searchTerm.set((event.target as HTMLInputElement).value);

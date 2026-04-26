@@ -1,0 +1,25 @@
+// Spacing scale
+$space-xs: 0.25rem;
+$space-sm: 0.75rem;
+$space-md: 1rem;
+$space-lg: 1.5rem;
+$space-xl: 2rem;
+$space-xxl: 4rem;
+
+// Breakpoints — consumed by FEAT-08c respond-to() mixin
+$breakpoint-mobile: 599px;
+$breakpoint-tablet: 959px;
+
+// Opacity
+$disabled-opacity: 0.55;
+
+// Sizing
+$dialog-min-width: 320px;
+
+// Role chip colours (light-mode; FEAT-08b will wrap in light-dark())
+$role-admin-bg: #f8d7da;
+$role-admin-color: #842029;
+$role-editor-bg: #cfe2ff;
+$role-editor-color: #084298;
+$role-viewer-bg: #e2e3e5;
+$role-viewer-color: #41464b;

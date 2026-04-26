@@ -162,4 +162,13 @@ describe('UsersService', () => {
     deleteShouldFail = true;
     await expectAsync(service.deleteUser('user-1')).toBeRejected();
   });
+
+  it('UST-14: loading signal starts as true before any emission', () => {
+    expect(service.loading()).toBeTrue();
+  });
+
+  it('UST-15: loading signal flips to false after collectionData emits', () => {
+    usersSubject.next([]);
+    expect(service.loading()).toBeFalse();
+  });
 });
