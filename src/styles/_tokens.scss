@@ -16,10 +16,18 @@ $disabled-opacity: 0.55;
 // Sizing
 $dialog-min-width: 320px;
 
-// Role chip colours (light-mode; FEAT-08b will wrap in light-dark())
+// Role chip colours — light-mode
 $role-admin-bg: #f8d7da;
 $role-admin-color: #842029;
 $role-editor-bg: #cfe2ff;
 $role-editor-color: #084298;
 $role-viewer-bg: #e2e3e5;
 $role-viewer-color: #41464b;
+
+// Role chip colours — dark-mode (consumed by light-dark() in _mixins.scss)
+$role-admin-bg-dark: #5c1a1f;
+$role-admin-color-dark: #f4b5ba;
+$role-editor-bg-dark: #0a2a5e;
+$role-editor-color-dark: #a8c4f5;
+$role-viewer-bg-dark: #2a2b2e;
+$role-viewer-color-dark: #c5c6ca;

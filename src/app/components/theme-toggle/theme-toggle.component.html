@@ -1,0 +1,24 @@
+<button
+  mat-icon-button
+  [matMenuTriggerFor]="themeMenu"
+  aria-label="Theme"
+  matTooltip="Switch theme"
+>
+  <mat-icon>{{ currentIcon }}</mat-icon>
+</button>
+
+<mat-menu #themeMenu="matMenu">
+  @for (option of options; track option.value) {
+    <button
+      mat-menu-item
+      (click)="themeService.set(option.value)"
+      [attr.aria-current]="themeService.preference() === option.value ? 'true' : null"
+    >
+      <mat-icon>{{ option.icon }}</mat-icon>
+      <span>{{ option.label }}</span>
+      @if (themeService.preference() === option.value) {
+        <mat-icon class="theme-toggle__check">check</mat-icon>
+      }
+    </button>
+  }
+</mat-menu>
