@@ -48,7 +48,14 @@
 
       <ng-container matColumnDef="status">
         <th mat-header-cell *matHeaderCellDef>Status</th>
-        <td mat-cell *matCellDef="let user">{{ user.disabled ? 'Disabled' : 'Enabled' }}</td>
+        <td mat-cell *matCellDef="let user">
+          <mat-slide-toggle
+            [checked]="!user.disabled"
+            [attr.aria-label]="user.disabled ? 'Enable user' : 'Disable user'"
+            [matTooltip]="user.disabled ? 'Enable user' : 'Disable user'"
+            (change)="onToggleDisabled(user, $event)"
+          />
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="createdAt">
@@ -73,7 +80,11 @@
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: displayedColumns"
+        [class.users-page__row--disabled]="row.disabled"
+      ></tr>
       <tr class="mat-row" *matNoDataRow>
         <td class="mat-cell" [attr.colspan]="displayedColumns.length">
           @if (users().length === 0) {
@@ -87,11 +98,16 @@
 
     <div class="users-page__cards">
       @for (user of filteredUsers(); track user.id) {
-        <mat-card class="users-page__card">
+        <mat-card class="users-page__card" [class.users-page__row--disabled]="user.disabled">
           <mat-card-content>
             <p class="users-page__card-username">{{ user.username }}</p>
             <p>Role: {{ user.role }}</p>
-            <p>Status: {{ user.disabled ? 'Disabled' : 'Enabled' }}</p>
+            <mat-slide-toggle
+              [checked]="!user.disabled"
+              [attr.aria-label]="user.disabled ? 'Enable user' : 'Disable user'"
+              [matTooltip]="user.disabled ? 'Enable user' : 'Disable user'"
+              (change)="onToggleDisabled(user, $event)"
+            />
             <p>Created: {{ user.createdAt.toDate() | date: 'd MMM yyyy, HH:mm' }}</p>
             <button
               mat-icon-button

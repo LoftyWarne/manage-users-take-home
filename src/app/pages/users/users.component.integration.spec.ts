@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { provideZonelessChangeDetection } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
+import { MatSlideToggle, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { of } from 'rxjs';
 import { Timestamp } from '@angular/fire/firestore';
@@ -22,9 +24,11 @@ describe('UsersComponent Integration', () => {
   let dialogSpy: jasmine.SpyObj<MatDialog>;
   let snackBarSpy: jasmine.SpyObj<MatSnackBar>;
   let addUserSpy: jasmine.Spy;
+  let setDisabledSpy: jasmine.Spy;
 
   function setup(users: User[], loading = false): void {
     addUserSpy = jasmine.createSpy('addUser').and.returnValue(Promise.resolve());
+    setDisabledSpy = jasmine.createSpy('setDisabled').and.returnValue(Promise.resolve());
     dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
     snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
 
@@ -36,6 +40,7 @@ describe('UsersComponent Integration', () => {
       users: signal(users),
       loading: signal(loading),
       addUser: addUserSpy,
+      setDisabled: setDisabledSpy,
     };
 
     TestBed.configureTestingModule({
@@ -117,5 +122,29 @@ describe('UsersComponent Integration', () => {
       'Close',
       jasmine.any(Object),
     );
+  });
+
+  it('INT-09: toggling slide toggle calls setDisabled with correct id and value', async () => {
+    const user = makeUser('1', 'alice');
+    setup([user]);
+    await fixture.whenStable();
+
+    const toggleDebugEl = fixture.debugElement.query(By.directive(MatSlideToggle));
+    const toggleInstance = toggleDebugEl.componentInstance as MatSlideToggle;
+    const changeEvent: MatSlideToggleChange = { checked: false, source: toggleInstance };
+    toggleDebugEl.triggerEventHandler('change', changeEvent);
+    await fixture.whenStable();
+
+    expect(setDisabledSpy).toHaveBeenCalledWith('1', true);
+  });
+
+  it('INT-11: disabled row has the --disabled modifier class', () => {
+    const disabledUser: User = {
+      ...makeUser('1', 'alice'),
+      disabled: true,
+    };
+    setup([disabledUser]);
+    const row = fixture.nativeElement.querySelector('tr[mat-row]');
+    expect(row.classList).toContain('users-page__row--disabled');
   });
 });

@@ -34,6 +34,10 @@ export class UsersService {
     return updateDoc(doc(this.firestore, 'users', id), data);
   }
 
+  protected callSetDisabled(id: string, disabled: boolean): Promise<void> {
+    return updateDoc(doc(this.firestore, 'users', id), { disabled });
+  }
+
   private readonly _loading = signal(true);
   readonly loading = this._loading.asReadonly();
 
@@ -54,6 +58,10 @@ export class UsersService {
     if (changes.username !== undefined) data.username = changes.username.trim();
     if (changes.role !== undefined) data.role = changes.role;
     await this.callUpdateDoc(id, data);
+  }
+
+  async setDisabled(id: string, disabled: boolean): Promise<void> {
+    await this.callSetDisabled(id, disabled);
   }
 
   async addUser(username: string, role: Role): Promise<void> {

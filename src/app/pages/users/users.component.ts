@@ -10,6 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
+import { MatSlideToggleModule, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   UserFormDialogComponent,
@@ -30,6 +31,7 @@ import { User } from '../../models/user';
     MatIconModule,
     MatInputModule,
     MatProgressSpinnerModule,
+    MatSlideToggleModule,
     MatTableModule,
     MatTooltipModule,
   ],
@@ -58,6 +60,17 @@ export class UsersComponent {
 
   onSearchInput(event: Event): void {
     this.searchTerm.set((event.target as HTMLInputElement).value);
+  }
+
+  async onToggleDisabled(user: User, event: MatSlideToggleChange): Promise<void> {
+    try {
+      await this.usersService.setDisabled(user.id, !event.checked);
+      this.snackBar.open(event.checked ? 'User enabled' : 'User disabled', 'Close', {
+        duration: 3000,
+      });
+    } catch {
+      this.snackBar.open('Failed to update user', 'Close', { duration: 5000 });
+    }
   }
 
   async openEditDialog(user: User): Promise<void> {

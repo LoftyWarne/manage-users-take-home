@@ -26,6 +26,11 @@
     width: 100%;
   }
 
+  &__row--disabled {
+    opacity: 0.55;
+    transition: opacity 150ms ease;
+  }
+
   &__cards {
     display: none;
   }

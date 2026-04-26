@@ -21,6 +21,8 @@ describe('UsersService', () => {
   let addDocShouldFail: boolean;
   let capturedUpdateId: string | null;
   let capturedUpdateData: { username?: string; role?: string } | null;
+  let capturedSetDisabledId: string | null;
+  let capturedSetDisabledValue: boolean | null;
 
   @Injectable()
   class TestableUsersService extends UsersService {
@@ -47,6 +49,12 @@ describe('UsersService', () => {
       capturedUpdateData = data;
       return Promise.resolve();
     }
+
+    protected override callSetDisabled(id: string, disabled: boolean): Promise<void> {
+      capturedSetDisabledId = id;
+      capturedSetDisabledValue = disabled;
+      return Promise.resolve();
+    }
   }
 
   beforeEach(() => {
@@ -55,6 +63,8 @@ describe('UsersService', () => {
     addDocShouldFail = false;
     capturedUpdateId = null;
     capturedUpdateData = null;
+    capturedSetDisabledId = null;
+    capturedSetDisabledValue = null;
 
     TestBed.configureTestingModule({
       providers: [
@@ -119,5 +129,17 @@ describe('UsersService', () => {
   it('UST-09: updateUser() trims username if provided', async () => {
     await service.updateUser('user-1', { username: '  alice  ', role: 'viewer' });
     expect(capturedUpdateData?.username).toBe('alice');
+  });
+
+  it('UST-10: setDisabled(id, true) writes { disabled: true }', async () => {
+    await service.setDisabled('user-1', true);
+    expect(capturedSetDisabledId).toBe('user-1');
+    expect(capturedSetDisabledValue).toBeTrue();
+  });
+
+  it('UST-11: setDisabled(id, false) writes { disabled: false }', async () => {
+    await service.setDisabled('user-1', false);
+    expect(capturedSetDisabledId).toBe('user-1');
+    expect(capturedSetDisabledValue).toBeFalse();
   });
 });
