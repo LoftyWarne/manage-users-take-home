@@ -1,0 +1,60 @@
+<div class="users-page">
+  @if (loading()) {
+    <div class="users-page__spinner">
+      <mat-spinner diameter="48" />
+    </div>
+  }
+
+  @if (!loading()) {
+    <div class="users-page__header">
+      <h1>Manage Users</h1>
+    </div>
+
+    <table mat-table [dataSource]="users()" class="users-page__table">
+      <ng-container matColumnDef="username">
+        <th mat-header-cell *matHeaderCellDef>Username</th>
+        <td mat-cell *matCellDef="let user">{{ user.username }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef>Role</th>
+        <td mat-cell *matCellDef="let user">{{ user.role }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let user">{{ user.disabled ? 'Disabled' : 'Enabled' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef>Created</th>
+        <td mat-cell *matCellDef="let user">
+          {{ user.createdAt.toDate() | date: 'd MMM yyyy, HH:mm' }}
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+          No users yet. Click 'Add User' to get started.
+        </td>
+      </tr>
+    </table>
+
+    <div class="users-page__cards">
+      @for (user of users(); track user.id) {
+        <mat-card class="users-page__card">
+          <mat-card-content>
+            <p class="users-page__card-username">{{ user.username }}</p>
+            <p>Role: {{ user.role }}</p>
+            <p>Status: {{ user.disabled ? 'Disabled' : 'Enabled' }}</p>
+            <p>Created: {{ user.createdAt.toDate() | date: 'd MMM yyyy, HH:mm' }}</p>
+          </mat-card-content>
+        </mat-card>
+      } @empty {
+        <p class="users-page__empty">No users yet. Click 'Add User' to get started.</p>
+      }
+    </div>
+  }
+</div>
