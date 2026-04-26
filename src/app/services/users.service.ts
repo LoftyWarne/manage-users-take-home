@@ -7,9 +7,11 @@ import {
   addDoc,
   collection,
   collectionData,
+  doc,
   orderBy,
   query,
   serverTimestamp,
+  updateDoc,
 } from '@angular/fire/firestore';
 import { Observable, of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
@@ -28,6 +30,10 @@ export class UsersService {
     return addDoc(collection(this.firestore, 'users'), data);
   }
 
+  protected callUpdateDoc(id: string, data: { username?: string; role?: Role }): Promise<void> {
+    return updateDoc(doc(this.firestore, 'users', id), data);
+  }
+
   private readonly _loading = signal(true);
   readonly loading = this._loading.asReadonly();
 
@@ -42,6 +48,13 @@ export class UsersService {
     ),
     { initialValue: [] as User[] },
   );
+
+  async updateUser(id: string, changes: Partial<Pick<User, 'username' | 'role'>>): Promise<void> {
+    const data: { username?: string; role?: Role } = {};
+    if (changes.username !== undefined) data.username = changes.username.trim();
+    if (changes.role !== undefined) data.role = changes.role;
+    await this.callUpdateDoc(id, data);
+  }
 
   async addUser(username: string, role: Role): Promise<void> {
     const data: UserWrite = {

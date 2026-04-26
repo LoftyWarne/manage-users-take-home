@@ -13,9 +13,11 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   UserFormDialogComponent,
+  UserFormDialogData,
   UserFormDialogResult,
 } from '../../components/user-form-dialog/user-form-dialog.component';
 import { UsersService } from '../../services/users.service';
+import { User } from '../../models/user';
 
 @Component({
   selector: 'app-users',
@@ -52,10 +54,24 @@ export class UsersComponent {
     );
   });
 
-  readonly displayedColumns = ['username', 'role', 'status', 'createdAt'];
+  readonly displayedColumns = ['username', 'role', 'status', 'createdAt', 'actions'];
 
   onSearchInput(event: Event): void {
     this.searchTerm.set((event.target as HTMLInputElement).value);
+  }
+
+  async openEditDialog(user: User): Promise<void> {
+    const ref = this.dialog.open(UserFormDialogComponent, {
+      data: { user } satisfies UserFormDialogData,
+    });
+    const result = (await firstValueFrom(ref.afterClosed())) as UserFormDialogResult | undefined;
+    if (!result) return;
+    try {
+      await this.usersService.updateUser(user.id, result);
+      this.snackBar.open('User updated', 'Close', { duration: 3000 });
+    } catch {
+      this.snackBar.open('Failed to update user', 'Close', { duration: 5000 });
+    }
   }
 
   async openAddDialog(): Promise<void> {

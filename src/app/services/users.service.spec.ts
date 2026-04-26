@@ -19,6 +19,8 @@ describe('UsersService', () => {
   let usersSubject: Subject<User[]>;
   let capturedWrite: UserWrite | null;
   let addDocShouldFail: boolean;
+  let capturedUpdateId: string | null;
+  let capturedUpdateData: { username?: string; role?: string } | null;
 
   @Injectable()
   class TestableUsersService extends UsersService {
@@ -36,12 +38,23 @@ describe('UsersService', () => {
         DocumentData
       >);
     }
+
+    protected override callUpdateDoc(
+      id: string,
+      data: { username?: string; role?: string },
+    ): Promise<void> {
+      capturedUpdateId = id;
+      capturedUpdateData = data;
+      return Promise.resolve();
+    }
   }
 
   beforeEach(() => {
     usersSubject = new Subject<User[]>();
     capturedWrite = null;
     addDocShouldFail = false;
+    capturedUpdateId = null;
+    capturedUpdateData = null;
 
     TestBed.configureTestingModule({
       providers: [
@@ -94,5 +107,17 @@ describe('UsersService', () => {
   it('UST-07: addUser() rejects if Firestore throws', async () => {
     addDocShouldFail = true;
     await expectAsync(service.addUser('alice', 'admin')).toBeRejected();
+  });
+
+  it('UST-08: updateUser() writes only the fields passed in', async () => {
+    await service.updateUser('user-1', { role: 'admin' });
+    expect(capturedUpdateId).toBe('user-1');
+    expect(capturedUpdateData).toEqual({ role: 'admin' });
+    expect(capturedUpdateData?.['username']).toBeUndefined();
+  });
+
+  it('UST-09: updateUser() trims username if provided', async () => {
+    await service.updateUser('user-1', { username: '  alice  ', role: 'viewer' });
+    expect(capturedUpdateData?.username).toBe('alice');
   });
 });
