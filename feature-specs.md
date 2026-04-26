@@ -108,7 +108,7 @@ Every spec follows the same shape:
 - `src/app/services/users.service.ts` — create service with `users` signal
 - `src/app/pages/users/users.component.ts` / `.html` / `.scss` — create page
 - `src/app/app.routes.ts` — route `/` or `/users` to the page
-- `src/app/app.component.html` — add `<mat-toolbar>` + `<router-outlet>`
+- `src/app/app.html` — add `<mat-toolbar>` + `<router-outlet>`
 
 **Acceptance criteria:**
 
@@ -120,7 +120,7 @@ Every spec follows the same shape:
 - [ ] Loading spinner visible while initial query is in flight
 - [ ] Empty state message when there are zero users
 - [ ] Manually adding a doc in the Firebase Console causes the list to update without a refresh
-- [ ] Component uses `ChangeDetectionStrategy.OnPush`
+- [ ] No `changeDetection` property set on the component — zoneless makes OnPush the implicit default (see DEC-05)
 
 **Implementation notes:**
 
@@ -546,7 +546,6 @@ async onDelete(user: User) {
 - All component SCSS files — replace magic numbers with tokens, add nesting
 - `src/app/pages/users/users.component.html` — loading spinner, empty state, error state
 - All icon-only buttons — add `aria-label`
-- Component TS files — add `ChangeDetectionStrategy.OnPush` if not already
 
 **Acceptance criteria:**
 
@@ -638,7 +637,7 @@ readonly users = toSignal(
 - `src/styles/_tokens.scss` — extend with `light-dark()` semantic tokens that mirror Material's M3 scheme
 - `src/app/services/theme.service.ts` — new service: signals for current preference + resolved theme, `localStorage` persistence, `prefers-color-scheme` listener
 - `src/app/components/theme-toggle/theme-toggle.component.ts` / `.html` / `.scss` — new toolbar component (icon button with menu: Light / Dark / System)
-- `src/app/app.component.html` — add `<app-theme-toggle>` to the `<mat-toolbar>` (right side)
+- `src/app/app.html` — add `<app-theme-toggle>` to the `<mat-toolbar>` (right side)
 - `index.html` — add a tiny inline `<script>` in `<head>` that reads `localStorage` and applies the right `color-scheme` to `<html>` _before_ Angular boots (prevents flash of wrong theme on initial load)
 
 **Acceptance criteria:**
