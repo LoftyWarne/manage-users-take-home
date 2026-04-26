@@ -1,12 +1,16 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   UserFormDialogComponent,
   UserFormDialogResult,
@@ -16,7 +20,17 @@ import { UsersService } from '../../services/users.service';
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [DatePipe, MatButtonModule, MatCardModule, MatProgressSpinnerModule, MatTableModule],
+  imports: [
+    DatePipe,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatProgressSpinnerModule,
+    MatTableModule,
+    MatTooltipModule,
+  ],
   templateUrl: './users.component.html',
   styleUrl: './users.component.scss',
 })
@@ -28,7 +42,21 @@ export class UsersComponent {
   readonly users = this.usersService.users;
   readonly loading = this.usersService.loading;
 
+  readonly searchTerm = signal('');
+
+  readonly filteredUsers = computed(() => {
+    const term = this.searchTerm().trim().toLowerCase();
+    if (!term) return this.users();
+    return this.users().filter(
+      (u) => u.username.toLowerCase().includes(term) || u.role.toLowerCase().includes(term),
+    );
+  });
+
   readonly displayedColumns = ['username', 'role', 'status', 'createdAt'];
+
+  onSearchInput(event: Event): void {
+    this.searchTerm.set((event.target as HTMLInputElement).value);
+  }
 
   async openAddDialog(): Promise<void> {
     const ref = this.dialog.open(UserFormDialogComponent);

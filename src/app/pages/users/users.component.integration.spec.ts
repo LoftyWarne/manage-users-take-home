@@ -86,6 +86,19 @@ describe('UsersComponent Integration', () => {
     expect(snackBarSpy.open).toHaveBeenCalledWith('User added', 'Close', jasmine.any(Object));
   });
 
+  it('INT-10: typing in search input updates the filtered list', async () => {
+    setup([makeUser('1', 'alice'), makeUser('2', 'bob')]);
+    const input: HTMLInputElement = fixture.nativeElement.querySelector(
+      'input[aria-label="Search users"]',
+    );
+    input.value = 'ali';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('alice');
+    expect(fixture.nativeElement.textContent).not.toContain('bob');
+  });
+
   it('INT-05: failed add shows error snackbar', async () => {
     setup([]);
     addUserSpy.and.returnValue(Promise.reject(new Error('fail')));

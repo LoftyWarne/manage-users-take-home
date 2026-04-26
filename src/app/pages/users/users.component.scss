@@ -10,11 +10,16 @@
   &__header {
     display: flex;
     align-items: center;
+    gap: 1rem;
     margin-bottom: 1.5rem;
 
     h1 {
       margin: 0;
     }
+  }
+
+  &__search {
+    flex: 1;
   }
 
   &__table {

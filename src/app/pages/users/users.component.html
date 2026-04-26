@@ -8,12 +8,34 @@
   @if (!loading()) {
     <div class="users-page__header">
       <h1>Manage Users</h1>
+      <mat-form-field appearance="outline" class="users-page__search">
+        <mat-label>Search</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input
+          matInput
+          [value]="searchTerm()"
+          (input)="onSearchInput($event)"
+          placeholder="Username or role"
+          aria-label="Search users"
+        />
+        @if (searchTerm()) {
+          <button
+            mat-icon-button
+            matSuffix
+            (click)="searchTerm.set('')"
+            aria-label="Clear search"
+            matTooltip="Clear search"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
       <button mat-flat-button color="primary" aria-label="Add user" (click)="openAddDialog()">
         Add User
       </button>
     </div>
 
-    <table mat-table [dataSource]="users()" class="users-page__table">
+    <table mat-table [dataSource]="filteredUsers()" class="users-page__table">
       <ng-container matColumnDef="username">
         <th mat-header-cell *matHeaderCellDef>Username</th>
         <td mat-cell *matCellDef="let user">{{ user.username }}</td>
@@ -40,13 +62,17 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
       <tr class="mat-row" *matNoDataRow>
         <td class="mat-cell" [attr.colspan]="displayedColumns.length">
-          No users yet. Click 'Add User' to get started.
+          @if (users().length === 0) {
+            No users yet. Click 'Add User' to get started.
+          } @else {
+            No users match '{{ searchTerm() }}'
+          }
         </td>
       </tr>
     </table>
 
     <div class="users-page__cards">
-      @for (user of users(); track user.id) {
+      @for (user of filteredUsers(); track user.id) {
         <mat-card class="users-page__card">
           <mat-card-content>
             <p class="users-page__card-username">{{ user.username }}</p>
@@ -56,7 +82,11 @@
           </mat-card-content>
         </mat-card>
       } @empty {
-        <p class="users-page__empty">No users yet. Click 'Add User' to get started.</p>
+        @if (users().length === 0) {
+          <p class="users-page__empty">No users yet. Click 'Add User' to get started.</p>
+        } @else {
+          <p class="users-page__empty">No users match '{{ searchTerm() }}'</p>
+        }
       }
     </div>
   }

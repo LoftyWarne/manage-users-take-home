@@ -20,7 +20,12 @@
     "strictInjectionParameters": true,
     "strictInputAccessModifiers": true,
     "typeCheckHostBindings": true,
-    "strictTemplates": true
+    "strictTemplates": true,
+    // Angular 20.0.x + Material 20: signal-based directive inputs (e.g. matTooltip)
+    // cause the Language Service to generate ɵassertType calls that aren't exported
+    // from @angular/core 20.0.x type definitions. Disabling strictInputTypes suppresses
+    // only that check; all other strict template checks remain active.
+    "strictInputTypes": false
   },
   "files": [],
   "references": [
