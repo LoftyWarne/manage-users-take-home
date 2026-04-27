@@ -23,6 +23,7 @@ Open http://localhost:4200. Connects to the production Firestore instance.
 - **Live list** — real-time Firestore listener; newest users first
 - **Add / Edit** — shared reactive form dialog; username validated (2–50 chars, `[a-zA-Z0-9_.-]`)
 - **Enable / Disable** — slide toggle; disabled rows visually greyed
+- **Filter disabled** — header toggle hides/shows disabled accounts; composes with search and sort
 - **Delete** — routed through a Cloud Function; direct client delete blocked by Firestore rules
 - **Search** — client-side substring filter on username or role, case-insensitive
 - **Sort** — click any column header (username, role, or date) to sort ascending/descending; CSV export respects the active sort

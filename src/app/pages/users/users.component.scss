@@ -33,7 +33,7 @@
 
     @include respond-to('mobile') {
       flex-wrap: wrap;
-      margin-bottom: $space-xs;
+      margin-bottom: $space-md;
     }
   }
 

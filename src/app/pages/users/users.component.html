@@ -15,15 +15,13 @@
 
   @if (!loading()) {
     <div class="users-page__header">
-      <h1>Manage Users</h1>
-      <mat-form-field appearance="outline" class="users-page__search">
-        <mat-label>Search</mat-label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="users-page__search">
         <mat-icon matPrefix>search</mat-icon>
         <input
           matInput
           [value]="searchTerm()"
           (input)="onSearchInput($event)"
-          placeholder="Username or role"
+          placeholder="Search by username or role"
           aria-label="Search users"
         />
         @if (searchTerm()) {
@@ -38,6 +36,13 @@
           </button>
         }
       </mat-form-field>
+      <mat-slide-toggle
+        [checked]="showDisabled()"
+        (change)="onToggleShowDisabled($event)"
+        aria-label="Include disabled users"
+      >
+        Include disabled
+      </mat-slide-toggle>
       <button
         mat-stroked-button
         aria-label="Export users to CSV"
@@ -123,8 +128,10 @@
         <td class="mat-cell" [attr.colspan]="displayedColumns.length">
           @if (users().length === 0) {
             No users yet. Click 'Add User' to get started.
-          } @else {
+          } @else if (searchTerm()) {
             No users match '{{ searchTerm() }}'
+          } @else {
+            No enabled users.
           }
         </td>
       </tr>
@@ -166,8 +173,10 @@
       } @empty {
         @if (users().length === 0) {
           <p class="users-page__empty">No users yet. Click 'Add User' to get started.</p>
-        } @else {
+        } @else if (searchTerm()) {
           <p class="users-page__empty">No users match '{{ searchTerm() }}'</p>
+        } @else {
+          <p class="users-page__empty">No enabled users.</p>
         }
       }
     </div>

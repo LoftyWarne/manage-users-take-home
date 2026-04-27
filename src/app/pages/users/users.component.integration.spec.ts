@@ -134,7 +134,9 @@ describe('UsersComponent Integration', () => {
     setup([user]);
     await fixture.whenStable();
 
-    const toggleDebugEl = fixture.debugElement.query(By.directive(MatSlideToggle));
+    // Query within the table row to avoid hitting the header "Include disabled" toggle
+    const row = fixture.debugElement.query(By.css('tr[mat-row]'));
+    const toggleDebugEl = row.query(By.directive(MatSlideToggle));
     const toggleInstance = toggleDebugEl.componentInstance as MatSlideToggle;
     const changeEvent: MatSlideToggleChange = { checked: false, source: toggleInstance };
     toggleDebugEl.triggerEventHandler('change', changeEvent);
@@ -238,5 +240,20 @@ describe('UsersComponent Integration', () => {
     const exportSpy = spyOn(fixture.componentInstance, 'exportCsv');
     fixture.nativeElement.querySelector('[aria-label="Export users to CSV"]').click();
     expect(exportSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('INT-14: unchecking "Include disabled" toggle removes disabled users from the list', async () => {
+    const disabledUser: User = { ...makeUser('2', 'bob'), disabled: true };
+    setup([makeUser('1', 'alice'), disabledUser]);
+
+    // The header "Include disabled" toggle is the first MatSlideToggle in the DOM (before any row toggles)
+    const headerToggleDebugEl = fixture.debugElement.queryAll(By.directive(MatSlideToggle))[0];
+    const toggleInstance = headerToggleDebugEl.componentInstance as MatSlideToggle;
+    headerToggleDebugEl.triggerEventHandler('change', { checked: false, source: toggleInstance });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).toContain('alice');
+    expect(fixture.nativeElement.textContent).not.toContain('bob');
   });
 });

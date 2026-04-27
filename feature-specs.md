@@ -1024,7 +1024,7 @@ exportCsv(): void {
 
 ---
 
-## FEAT-09b: Sortable table columns
+## FEAT-09b: Additional Functionality — Sortable table columns
 
 **Goal:** Users can click column headers to sort the table by username, role, or created date; sort applies on top of the existing search filter and is reflected in CSV export.
 
@@ -1093,6 +1093,105 @@ exportCsv(): void {
 - [x] README updated
 
 **Commit:** `feat: sortable table columns via signal + MatSort event binding`
+
+---
+
+## FEAT-9C: Additional Functionality — Show / hide disabled users
+
+**Goal:** A toggle in the page header lets the user hide disabled accounts from the list; the filter composes with search and sort.
+
+**Depends on:** FEAT-09b (`filteredUsers` computed already chains filter → sort; this adds a third stage).
+**Enables:** Nothing blocked — this is a usability polish feature.
+
+**Prerequisites:** FEAT-09b complete.
+
+**Files touched:**
+
+- `src/app/pages/users/users.component.ts` — add `showDisabled` signal; update `filteredUsers` computed; add `onToggleShowDisabled` handler
+- `src/app/pages/users/users.component.html` — add `MatSlideToggle` to page header; update empty-state blocks to 3-branch `@if`
+- `src/app/pages/users/users.component.spec.ts` — extend `makeUser` helper with optional `disabled` param; add DISABLED-01–06 describe block
+- `src/app/pages/users/users.component.integration.spec.ts` — fix INT-09 toggle selector; add INT-14
+- `design-decisions.md` — add DEC-34
+- `feature-specs.md` — this file
+- `test-plan.md` — add §3.8, INT-14 row, §5.8c manual QA, FEAT-9C row in execution table
+- `README.md` — add "Filter disabled" feature bullet
+
+**Acceptance criteria:**
+
+- [ ] "Include disabled" slide toggle in the page header, between the search bar and the Export button
+- [ ] Toggle on (default): all users shown, including disabled accounts
+- [ ] Toggle off: disabled users hidden immediately; only enabled users remain in the list
+- [ ] Toggling updates both the table and the card grid (same `filteredUsers()` signal drives both)
+- [ ] Toggle off + active search: both filters compose — only enabled users matching the search term are shown
+- [ ] Toggle off + active sort: sort applies to the enabled-only subset
+- [ ] CSV export with toggle off: downloaded file contains only enabled users
+- [ ] Empty state with toggle off and all users disabled: "No enabled users." message
+- [ ] State resets to "show all" on page reload (not persisted)
+- [ ] Toggle has `aria-label="Include disabled users"` and is keyboard accessible
+
+**Implementation notes:**
+
+The filter is wired the same way as search and sort — a signal feeds a `computed`:
+
+```ts
+readonly showDisabled = signal(true);
+
+readonly filteredUsers = computed(() => {
+  const term = this.searchTerm().trim().toLowerCase();
+  const { active, direction } = this.sortState();
+
+  let result = this.showDisabled()
+    ? this.users()
+    : this.users().filter((u) => !u.disabled);
+
+  if (term) {
+    result = result.filter(
+      (u) => u.username.toLowerCase().includes(term) || u.role.toLowerCase().includes(term),
+    );
+  }
+
+  if (!active || !direction) return result;
+
+  return [...result].sort((a, b) => { /* ...same as before... */ });
+});
+```
+
+- Disabled filter runs _before_ search so the two don't interfere with the result count.
+- `MatSlideToggleModule` is already imported in the component — no new imports needed.
+- The header toggle is the first `MatSlideToggle` in the DOM (before per-row toggles). INT-09 queries for the per-row toggle using `By.css('tr[mat-row]')` as a scoping ancestor to avoid selecting the header toggle.
+- Empty-state copy: the `@if` chain goes `users.length === 0` → `searchTerm()` → fallback `"No enabled users."`. The fallback only fires when `showDisabled()` is `false` and the list is empty; it can't be reached otherwise because the filter only removes users when active.
+- Don't persist the toggle state to `localStorage` — per-session is the right UX; "show all" on reload is always a safe starting state (DEC-34).
+
+**Manual test:**
+
+1. `ng serve` → seed at least one disabled user (toggle it off via the per-row toggle)
+2. Uncheck "Include disabled" → disabled user(s) disappear immediately
+3. Re-check "Include disabled" → disabled user(s) return
+4. Uncheck + type a username in search → confirm only enabled users matching the search term are visible
+5. Uncheck + click a sort header → confirm sort applies to the enabled-only subset
+6. Uncheck + click Export → open CSV → confirm no disabled users in the file
+7. Disable all users, then uncheck → "No enabled users." empty state shown
+8. Hard refresh → toggle resets to checked ("show all")
+
+**Gotchas:**
+
+- The header toggle is the first `MatSlideToggle` in the DOM; `fixture.debugElement.query(By.directive(MatSlideToggle))` in tests will return the header toggle, not a row toggle. Scope row-toggle queries to `By.css('tr[mat-row]')` to avoid the selector collision.
+- `aria-label` set on `<mat-slide-toggle>` is forwarded by Material to the inner `<input>`, not kept on the host element. Don't query by `[aria-label="..."]` in integration tests to find the toggle component; use `By.directive(MatSlideToggle)` instead.
+- No Firestore query changes needed — the full user list is always loaded; the filter is purely client-side (consistent with DEC-24).
+
+**Definition of done:**
+
+- [x] `showDisabled` signal + `onToggleShowDisabled` handler added to component
+- [x] `filteredUsers` computed chains disabled filter → search → sort
+- [x] "Include disabled" toggle in page header
+- [x] Both empty-state blocks updated to 3-branch `@if`
+- [x] DISABLED-01–06 unit tests passing
+- [x] INT-09 selector fixed; INT-14 added and passing
+- [x] DEC-34 added to design-decisions.md
+- [x] test-plan.md updated (§3.8, INT-14, §5.8c, execution table)
+- [x] README updated
+
+**Commit:** `feat: toggle show/hide disabled users`
 
 ---
 

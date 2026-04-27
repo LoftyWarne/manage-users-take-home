@@ -249,6 +249,23 @@ THEME-06 mutates `document.documentElement`, which is a shared global in Karma's
 afterEach(() => document.documentElement.removeAttribute('data-theme'));
 ```
 
+### 3.8 Disabled filter (FEAT-9C)
+
+**File:** `src/app/pages/users/users.component.spec.ts` (focused block)
+
+**Test cases:**
+
+| #           | Description                                                            | Covers             |
+| ----------- | ---------------------------------------------------------------------- | ------------------ |
+| DISABLED-01 | `showDisabled` defaults to `true` — all users shown including disabled | Default state      |
+| DISABLED-02 | `showDisabled(false)` hides disabled users                             | Hide-disabled path |
+| DISABLED-03 | `showDisabled(false)` keeps enabled users in the list                  | Positive filter    |
+| DISABLED-04 | Filter updates reactively when `showDisabled` changes                  | Signal reactivity  |
+| DISABLED-05 | `showDisabled(false)` + search term — both filters compose             | Filter composition |
+| DISABLED-06 | `showDisabled(true)` after being `false` — disabled users return       | Toggle off→on      |
+
+---
+
 ### 3.7 Responsive layout (FEAT-08c)
 
 Responsive layout is exercised by manual test at multiple viewport widths (see section 5.9). No automated tests beyond what's already in the integration suite — Karma with a fixed viewport doesn't usefully cover media-query behaviour, and adding a Playwright/Cypress harness for this alone is out of scope.
@@ -274,21 +291,22 @@ Scope: the page component + its template, with a mocked `UsersService`. Proves t
 
 **Test cases:**
 
-| #      | Description                                                              |
-| ------ | ------------------------------------------------------------------------ |
-| INT-01 | Empty user list renders the empty state                                  |
-| INT-02 | Non-empty user list renders a row per user                               |
-| INT-03 | Clicking "Add User" opens the dialog                                     |
-| INT-04 | Successful add shows success snackbar                                    |
-| INT-05 | Failed add shows error snackbar                                          |
-| INT-06 | Clicking delete icon opens confirm dialog                                |
-| INT-07 | Confirming delete calls `usersService.deleteUser(id)`                    |
-| INT-08 | Cancelling delete does not call the service                              |
-| INT-09 | Toggling slide toggle calls `setDisabled(id, value)`                     |
-| INT-10 | Typing in search input updates the filtered list                         |
-| INT-11 | Disabled row has the `--disabled` modifier class                         |
-| INT-12 | Export button is disabled when filtered list is empty                    |
-| INT-13 | Clicking Export with non-empty list calls `exportCsv()` on the component |
+| #      | Description                                                               |
+| ------ | ------------------------------------------------------------------------- |
+| INT-01 | Empty user list renders the empty state                                   |
+| INT-02 | Non-empty user list renders a row per user                                |
+| INT-03 | Clicking "Add User" opens the dialog                                      |
+| INT-04 | Successful add shows success snackbar                                     |
+| INT-05 | Failed add shows error snackbar                                           |
+| INT-06 | Clicking delete icon opens confirm dialog                                 |
+| INT-07 | Confirming delete calls `usersService.deleteUser(id)`                     |
+| INT-08 | Cancelling delete does not call the service                               |
+| INT-09 | Toggling slide toggle calls `setDisabled(id, value)`                      |
+| INT-10 | Typing in search input updates the filtered list                          |
+| INT-11 | Disabled row has the `--disabled` modifier class                          |
+| INT-12 | Export button is disabled when filtered list is empty                     |
+| INT-13 | Clicking Export with non-empty list calls `exportCsv()` on the component  |
+| INT-14 | Unchecking "Include disabled" toggle removes disabled users from the list |
 
 Note on INT-13: `URL.createObjectURL` and `link.click()` are browser download APIs that cannot be meaningfully asserted in Karma (ChromeHeadless doesn't trigger file saves). The integration test should spy on the component's `exportCsv` method to confirm it is called when the button is clicked. The actual download is verified by the manual test in section 5.8.
 
@@ -394,6 +412,16 @@ Run this on the **deployed URL**, not localhost, before submitting. Everything b
 - [ ] Apply sort while filtered → sort applies to filtered subset only
 - [ ] Export CSV while sorted → downloaded file rows are in sort order
 - [ ] On mobile width → no sort arrows visible in card grid
+
+### 5.8c Show/hide disabled (FEAT-9C)
+
+- [ ] "Include disabled" toggle visible in page header (between search bar and Export button)
+- [ ] Toggle off → disabled users disappear immediately; enabled users remain
+- [ ] Toggle on → disabled users reappear
+- [ ] Toggle off + search → search applies only to enabled users
+- [ ] Toggle off + sort → sort applies only to enabled subset
+- [ ] Export CSV with toggle off → CSV contains only enabled users
+- [ ] Empty state (all users disabled, toggle off) → "No enabled users." message shown
 
 ### 5.9 Polish & a11y
 
@@ -509,6 +537,7 @@ Don't write all tests at the end. Write them alongside each feature, per the bui
 | FEAT-08c (responsive)     | RESP-01–04 + manual QA section 5.9c                             |
 | FEAT-09 (CSV export)      | CSV-01–10, INT-12, INT-13                                       |
 | FEAT-09b (sort)           | SORT-01–06                                                      |
+| FEAT-9C (disabled filter) | DISABLED-01–06, INT-14, manual QA section 5.8c                  |
 | FEAT-10 (rules deploy)    | RULE-01–10                                                      |
 | FEAT-11 (hosting deploy)  | Full manual QA (section 5)                                      |
 

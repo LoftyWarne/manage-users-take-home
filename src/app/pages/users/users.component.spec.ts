@@ -13,13 +13,14 @@ const makeUser = (
   username: string,
   role: User['role'] = 'viewer',
   createdAtIso = '2026-04-24T14:32:00Z',
+  disabled = false,
 ): User => {
   const ms = new Date(createdAtIso).getTime();
   return {
     id,
     username,
     role,
-    disabled: false,
+    disabled,
     createdAt: { toDate: () => new Date(createdAtIso), toMillis: () => ms } as unknown as Timestamp,
   };
 };
@@ -191,5 +192,88 @@ describe('UsersComponent — sortable columns', () => {
     fixture.componentInstance.onSortChange({ active: 'username', direction: 'asc' });
     const usernames = fixture.componentInstance.filteredUsers().map((u) => u.username);
     expect(usernames).toEqual(['alice_admin', 'zara_admin']);
+  });
+});
+
+describe('UsersComponent — disabled filter', () => {
+  let fixture: ComponentFixture<UsersComponent>;
+  let usersSignal: ReturnType<typeof signal<User[]>>;
+
+  function setup(users: User[]): void {
+    usersSignal = signal(users);
+    TestBed.configureTestingModule({
+      imports: [UsersComponent],
+      providers: [
+        provideZonelessChangeDetection(),
+        {
+          provide: UsersService,
+          useValue: {
+            users: usersSignal,
+            loading: signal(false),
+            error: signal(false),
+            addUser: () => Promise.resolve(),
+          },
+        },
+        { provide: MatDialog, useValue: jasmine.createSpyObj('MatDialog', ['open']) },
+        { provide: MatSnackBar, useValue: jasmine.createSpyObj('MatSnackBar', ['open']) },
+      ],
+    });
+    fixture = TestBed.createComponent(UsersComponent);
+    fixture.detectChanges();
+  }
+
+  it('DISABLED-01: showDisabled defaults to true — all users shown including disabled', () => {
+    setup([makeUser('1', 'alice'), makeUser('2', 'bob', 'viewer', undefined, true)]);
+    expect(fixture.componentInstance.filteredUsers().length).toBe(2);
+  });
+
+  it('DISABLED-02: showDisabled(false) hides disabled users', () => {
+    setup([makeUser('1', 'alice'), makeUser('2', 'bob', 'viewer', undefined, true)]);
+    fixture.componentInstance.showDisabled.set(false);
+    const result = fixture.componentInstance.filteredUsers();
+    expect(result.length).toBe(1);
+    expect(result[0].username).toBe('alice');
+  });
+
+  it('DISABLED-03: showDisabled(false) keeps enabled users in the list', () => {
+    setup([
+      makeUser('1', 'alice'),
+      makeUser('2', 'bob', 'viewer', undefined, true),
+      makeUser('3', 'carol'),
+    ]);
+    fixture.componentInstance.showDisabled.set(false);
+    const usernames = fixture.componentInstance.filteredUsers().map((u) => u.username);
+    expect(usernames).toEqual(jasmine.arrayContaining(['alice', 'carol']));
+    expect(usernames).not.toContain('bob');
+  });
+
+  it('DISABLED-04: filter updates reactively when showDisabled changes', () => {
+    setup([makeUser('1', 'alice'), makeUser('2', 'bob', 'viewer', undefined, true)]);
+    fixture.componentInstance.showDisabled.set(false);
+    expect(fixture.componentInstance.filteredUsers().length).toBe(1);
+    fixture.componentInstance.showDisabled.set(true);
+    expect(fixture.componentInstance.filteredUsers().length).toBe(2);
+  });
+
+  it('DISABLED-05: showDisabled(false) + search — both filters compose', () => {
+    setup([
+      makeUser('1', 'alice_enabled'),
+      makeUser('2', 'alice_disabled', 'viewer', undefined, true),
+      makeUser('3', 'bob'),
+    ]);
+    fixture.componentInstance.showDisabled.set(false);
+    fixture.componentInstance.searchTerm.set('alice');
+    const result = fixture.componentInstance.filteredUsers();
+    expect(result.length).toBe(1);
+    expect(result[0].username).toBe('alice_enabled');
+  });
+
+  it('DISABLED-06: setting showDisabled back to true restores disabled users', () => {
+    setup([makeUser('1', 'alice'), makeUser('2', 'bob', 'viewer', undefined, true)]);
+    fixture.componentInstance.showDisabled.set(false);
+    expect(fixture.componentInstance.filteredUsers().length).toBe(1);
+    fixture.componentInstance.showDisabled.set(true);
+    expect(fixture.componentInstance.filteredUsers().length).toBe(2);
+    expect(fixture.componentInstance.filteredUsers().map((u) => u.username)).toContain('bob');
   });
 });

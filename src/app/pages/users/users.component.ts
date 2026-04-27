@@ -56,16 +56,19 @@ export class UsersComponent {
 
   readonly searchTerm = signal('');
   readonly sortState = signal<Sort>({ active: '', direction: '' });
+  readonly showDisabled = signal(true);
 
   readonly filteredUsers = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
     const { active, direction } = this.sortState();
 
-    const result = term
-      ? this.users().filter(
-          (u) => u.username.toLowerCase().includes(term) || u.role.toLowerCase().includes(term),
-        )
-      : this.users();
+    let result = this.showDisabled() ? this.users() : this.users().filter((u) => !u.disabled);
+
+    if (term) {
+      result = result.filter(
+        (u) => u.username.toLowerCase().includes(term) || u.role.toLowerCase().includes(term),
+      );
+    }
 
     if (!active || !direction) return result;
 
@@ -90,6 +93,10 @@ export class UsersComponent {
 
   onSortChange(sort: Sort): void {
     this.sortState.set(sort);
+  }
+
+  onToggleShowDisabled(event: MatSlideToggleChange): void {
+    this.showDisabled.set(event.checked);
   }
 
   async onToggleDisabled(user: User, event: MatSlideToggleChange): Promise<void> {

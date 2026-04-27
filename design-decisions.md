@@ -705,3 +705,26 @@ See `test-plan.md` for full test strategy.
 - ✅ `exportCsv()` calls `toCsv(filteredUsers())` so CSV respects the active sort for free
 - ✅ Consistent with the existing signals-first architecture
 - ❌ Stable sort not guaranteed for equal values — acceptable given dataset size
+
+---
+
+### DEC-34: Client-side show/hide disabled users toggle (FEAT-9C)
+
+**Status:** Accepted.
+
+**Context:** The users list includes both enabled and disabled accounts. Admins typically work with active users and disabled accounts can add visual noise.
+
+**Decision:** A `showDisabled` signal (default `true`) is chained into the `filteredUsers` computed signal before the search filter. A `MatSlideToggle` in the page header controls it. Default `true` keeps existing behaviour on load — all users visible.
+
+**Alternatives considered:**
+
+- Persist toggle state to `localStorage` — rejected; preference is per-session, not sticky. The default (show all) is always a safe starting state.
+- Filter in the Firestore query (`where('disabled', '==', false)`) — rejected; would require a composite index, a separate query, and would break the live-update single-query pattern. Client-side is consistent with DEC-24.
+
+**Consequences:**
+
+- ✅ Zero additional Firestore reads
+- ✅ Consistent with existing signal/computed filter architecture
+- ✅ Toggle composes correctly with search and sort (all three filters chain)
+- ✅ CSV export respects the toggle (calls `toCsv(filteredUsers())`)
+- ⚠️ State resets on page reload — deliberate; see decision above
