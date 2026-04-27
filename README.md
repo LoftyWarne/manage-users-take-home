@@ -1,59 +1,52 @@
-# ManageUsersTakeHome
+# Manage Users
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.24.
+**Live:** _TODO — add URL after deploy_
+**Repo:** https://github.com/LoftyWarne/manage-users-take-home
 
-## Development server
+A user management dashboard: create, edit, enable/disable, and delete users against a live Firestore backend.
 
-To start a local development server, run:
+## Stack
+
+Angular 20 · AngularFire 20 · Angular Material 3 · Firebase (Hosting + Firestore + Cloud Functions v2) · SCSS
+
+## Run locally
 
 ```bash
+npm install && (cd functions && npm install)
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open http://localhost:4200. Connects to the production Firestore instance.
 
-## Code scaffolding
+## Features
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- **Live list** — real-time Firestore listener; newest users first
+- **Add / Edit** — shared reactive form dialog; username validated (2–50 chars, `[a-zA-Z0-9_.-]`)
+- **Enable / Disable** — slide toggle; disabled rows visually greyed
+- **Delete** — routed through a Cloud Function; direct client delete blocked by Firestore rules
+- **Search** — client-side substring filter on username or role, case-insensitive
+- **Theme** — light / dark / system toggle; persists to `localStorage`; no flash-of-wrong-theme on reload
+- **Responsive** — `MatTable` on tablet/desktop; card grid below 600 px; CSS-only
 
-```bash
-ng generate component component-name
-```
+## Architecture notes
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Angular signals throughout; zoneless change detection. `UsersService` owns all Firestore interaction — components never import AngularFire. `User` / `UserWrite` type split: `serverTimestamp()` returns `FieldValue` on write, `Timestamp` on read. Search is a `computed()` signal (Firestore has no case-insensitive substring query). Delete calls a Cloud Functions v2 `onCall` handler; Admin SDK bypasses the `delete: if false` rule. `color-scheme` / `light-dark()` on `<html>` — overlays inherit the theme automatically. Breakpoints via a `respond-to()` SCSS mixin; both layouts stay in the DOM — `display: none` swaps them at 600 px.
 
-```bash
-ng generate --help
-```
+## AI assistance
 
-## Building
+Built with [Claude Code](https://claude.ai/code) as pair-programmer. [`AGENTS.md`](AGENTS.md) documents the conventions the agent follows; [`COLLABORATION.md`](COLLABORATION.md) documents the working model.
 
-To build the project run:
+## Trade-offs
 
-```bash
-ng build
-```
+- **No authentication.** The brief specifies `username` and `role` only; operator auth not mentioned. Firestore rules gate all writes by schema; reads are public. Happy to add Firebase Auth if expected.
+- **`disabled` field added.** The brief named only `username` and `role`; `disabled` was added to support the enable/disable feature.
+- **CSV export not yet implemented.** Planned (FEAT-09): download filtered users as RFC 4180 CSV.
+- **No automated E2E.** Unit + integration tests cover service logic and component flows; a manual smoke-test checklist covers the full round-trip. Playwright/Cypress was out of scope.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+## Tests
 
 ```bash
-ng e2e
+ng test --watch=false --browsers=ChromeHeadless
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+`UsersService` and form validators are at 100% coverage; integration tests cover the users page with a mocked service. See [`test-plan.md`](test-plan.md) for the full strategy.
