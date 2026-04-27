@@ -1,159 +1,116 @@
 <div class="users-page">
-  @if (error()) {
-    <div class="users-page__error">
-      <mat-icon>error_outline</mat-icon>
-      <span>Failed to load users.</span>
-      <button mat-button (click)="retryLoad()">Retry</button>
-    </div>
-  }
+  <div class="users-page__container">
+    @if (error()) {
+      <div class="users-page__error">
+        <mat-icon>error_outline</mat-icon>
+        <span>Failed to load users.</span>
+        <button mat-button (click)="retryLoad()">Retry</button>
+      </div>
+    }
 
-  @if (loading()) {
-    <div class="users-page__spinner">
-      <mat-spinner diameter="48" />
-    </div>
-  }
+    @if (loading()) {
+      <div class="users-page__spinner">
+        <mat-spinner diameter="48" />
+      </div>
+    }
 
-  @if (!loading()) {
-    <div class="users-page__header">
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="users-page__search">
-        <mat-icon matPrefix>search</mat-icon>
-        <input
-          matInput
-          [value]="searchTerm()"
-          (input)="onSearchInput($event)"
-          placeholder="Search by username or role"
-          aria-label="Search users"
-        />
-        @if (searchTerm()) {
-          <button
-            mat-icon-button
-            matSuffix
-            (click)="searchTerm.set('')"
-            aria-label="Clear search"
-            matTooltip="Clear search"
-          >
-            <mat-icon>close</mat-icon>
-          </button>
-        }
-      </mat-form-field>
-      <mat-slide-toggle
-        [checked]="showDisabled()"
-        (change)="onToggleShowDisabled($event)"
-        aria-label="Include disabled users"
-      >
-        Include disabled
-      </mat-slide-toggle>
-      <button
-        mat-stroked-button
-        aria-label="Export users to CSV"
-        matTooltip="Export users to CSV"
-        [disabled]="filteredUsers().length === 0"
-        (click)="exportCsv()"
-      >
-        <mat-icon>download</mat-icon>
-        Export CSV
-      </button>
-      <button mat-flat-button color="primary" aria-label="Add user" (click)="openAddDialog()">
-        Add User
-      </button>
-    </div>
-
-    <table
-      mat-table
-      matSort
-      [dataSource]="filteredUsers()"
-      (matSortChange)="onSortChange($event)"
-      class="users-page__table"
-    >
-      <ng-container matColumnDef="username">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>Username</th>
-        <td mat-cell *matCellDef="let user">{{ user.username }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="role">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>Role</th>
-        <td mat-cell *matCellDef="let user">
-          <span class="role-chip role-chip--{{ user.role }}">{{ user.role }}</span>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef>Status</th>
-        <td mat-cell *matCellDef="let user">
-          <mat-slide-toggle
-            [checked]="!user.disabled"
-            [attr.aria-label]="user.disabled ? 'Enable user' : 'Disable user'"
-            [matTooltip]="user.disabled ? 'Enable user' : 'Disable user'"
-            (change)="onToggleDisabled(user, $event)"
+    @if (!loading()) {
+      <div class="users-page__header">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="users-page__search">
+          <mat-icon matPrefix>search</mat-icon>
+          <input
+            matInput
+            [value]="searchTerm()"
+            (input)="onSearchInput($event)"
+            placeholder="Search by username or role"
+            aria-label="Search users"
           />
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="createdAt">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>Created</th>
-        <td mat-cell *matCellDef="let user">
-          {{ user.createdAt.toDate() | date: 'd MMM yyyy, HH:mm' }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="actions">
-        <th mat-header-cell *matHeaderCellDef></th>
-        <td mat-cell *matCellDef="let user">
-          <button
-            mat-icon-button
-            aria-label="Edit user"
-            matTooltip="Edit user"
-            (click)="openEditDialog(user)"
-          >
-            <mat-icon>edit</mat-icon>
-          </button>
-          <button
-            mat-icon-button
-            aria-label="Delete user"
-            matTooltip="Delete user"
-            (click)="onDelete(user)"
-          >
-            <mat-icon>delete</mat-icon>
-          </button>
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr
-        mat-row
-        *matRowDef="let row; columns: displayedColumns"
-        [class.users-page__row--disabled]="row.disabled"
-      ></tr>
-      <tr class="mat-row" *matNoDataRow>
-        <td class="mat-cell" [attr.colspan]="displayedColumns.length">
-          @if (users().length === 0) {
-            No users yet. Click 'Add User' to get started.
-          } @else if (searchTerm()) {
-            No users match '{{ searchTerm() }}'
-          } @else {
-            No enabled users.
+          @if (searchTerm()) {
+            <button
+              mat-icon-button
+              matSuffix
+              (click)="searchTerm.set('')"
+              aria-label="Clear search"
+              matTooltip="Clear search"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
           }
-        </td>
-      </tr>
-    </table>
+        </mat-form-field>
+        <div class="users-page__controls-group">
+          <mat-slide-toggle
+            [checked]="showDisabled()"
+            (change)="onToggleShowDisabled($event)"
+            aria-label="Include disabled users"
+          >
+            Include disabled
+          </mat-slide-toggle>
+          <button
+            mat-stroked-button
+            aria-label="Export users to CSV"
+            matTooltip="Export users to CSV"
+            [disabled]="filteredUsers().length === 0"
+            (click)="exportCsv()"
+          >
+            <mat-icon>download</mat-icon>
+            Export CSV
+          </button>
+        </div>
+        <button
+          mat-flat-button
+          color="primary"
+          class="users-page__add-btn"
+          aria-label="Add user"
+          (click)="openAddDialog()"
+        >
+          Add User
+        </button>
+      </div>
 
-    <div class="users-page__cards">
-      @for (user of filteredUsers(); track user.id) {
-        <mat-card class="users-page__card" [class.users-page__row--disabled]="user.disabled">
-          <mat-card-content>
-            <p class="users-page__card-username">{{ user.username }}</p>
-            <p>
-              Role: <span class="role-chip role-chip--{{ user.role }}">{{ user.role }}</span>
-            </p>
+      <table
+        mat-table
+        matSort
+        [dataSource]="filteredUsers()"
+        (matSortChange)="onSortChange($event)"
+        class="users-page__table"
+      >
+        <ng-container matColumnDef="username">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Username</th>
+          <td mat-cell *matCellDef="let user">{{ user.username }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="role">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Role</th>
+          <td mat-cell *matCellDef="let user">
+            <span class="role-chip role-chip--{{ user.role }}">{{ user.role }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let user">
             <mat-slide-toggle
               [checked]="!user.disabled"
               [attr.aria-label]="user.disabled ? 'Enable user' : 'Disable user'"
               [matTooltip]="user.disabled ? 'Enable user' : 'Disable user'"
               (change)="onToggleDisabled(user, $event)"
             />
-            <p>Created: {{ user.createdAt.toDate() | date: 'd MMM yyyy, HH:mm' }}</p>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Created</th>
+          <td mat-cell *matCellDef="let user">
+            {{ user.createdAt.toDate() | date: 'd MMM yyyy, HH:mm' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let user">
             <button
               mat-icon-button
+              class="users-page__edit-btn"
               aria-label="Edit user"
               matTooltip="Edit user"
               (click)="openEditDialog(user)"
@@ -162,23 +119,87 @@
             </button>
             <button
               mat-icon-button
+              class="users-page__delete-btn"
               aria-label="Delete user"
               matTooltip="Delete user"
               (click)="onDelete(user)"
             >
               <mat-icon>delete</mat-icon>
             </button>
-          </mat-card-content>
-        </mat-card>
-      } @empty {
-        @if (users().length === 0) {
-          <p class="users-page__empty">No users yet. Click 'Add User' to get started.</p>
-        } @else if (searchTerm()) {
-          <p class="users-page__empty">No users match '{{ searchTerm() }}'</p>
-        } @else {
-          <p class="users-page__empty">No enabled users.</p>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns"
+          [class.users-page__row--disabled]="row.disabled"
+        ></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+            @if (users().length === 0) {
+              No users yet. Click 'Add User' to get started.
+            } @else if (searchTerm()) {
+              No users match '{{ searchTerm() }}'
+            } @else {
+              No enabled users.
+            }
+          </td>
+        </tr>
+      </table>
+
+      <div class="users-page__cards">
+        @for (user of filteredUsers(); track user.id) {
+          <mat-card class="users-page__card" [class.users-page__row--disabled]="user.disabled">
+            <mat-card-content>
+              <div class="users-page__card-header">
+                <p class="users-page__card-username">{{ user.username }}</p>
+                <div class="users-page__card-actions">
+                  <button
+                    mat-icon-button
+                    class="users-page__edit-btn"
+                    aria-label="Edit user"
+                    matTooltip="Edit user"
+                    (click)="openEditDialog(user)"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button
+                    mat-icon-button
+                    class="users-page__delete-btn"
+                    aria-label="Delete user"
+                    matTooltip="Delete user"
+                    (click)="onDelete(user)"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </div>
+              <p>
+                Role: <span class="role-chip role-chip--{{ user.role }}">{{ user.role }}</span>
+              </p>
+              <div class="users-page__card-status">
+                <span>Status:</span>
+                <mat-slide-toggle
+                  [checked]="!user.disabled"
+                  [attr.aria-label]="user.disabled ? 'Enable user' : 'Disable user'"
+                  [matTooltip]="user.disabled ? 'Enable user' : 'Disable user'"
+                  (change)="onToggleDisabled(user, $event)"
+                />
+              </div>
+              <p>Created: {{ user.createdAt.toDate() | date: 'd MMM yyyy, HH:mm' }}</p>
+            </mat-card-content>
+          </mat-card>
+        } @empty {
+          @if (users().length === 0) {
+            <p class="users-page__empty">No users yet. Click 'Add User' to get started.</p>
+          } @else if (searchTerm()) {
+            <p class="users-page__empty">No users match '{{ searchTerm() }}'</p>
+          } @else {
+            <p class="users-page__empty">No enabled users.</p>
+          }
         }
-      }
-    </div>
-  }
+      </div>
+    }
+  </div>
 </div>

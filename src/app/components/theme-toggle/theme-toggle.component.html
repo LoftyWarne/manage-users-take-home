@@ -13,6 +13,7 @@
       mat-menu-item
       (click)="themeService.set(option.value)"
       [attr.aria-current]="themeService.preference() === option.value ? 'true' : null"
+      [class.theme-toggle__item--active]="themeService.preference() === option.value"
     >
       <mat-icon>{{ option.icon }}</mat-icon>
       <span>{{ option.label }}</span>

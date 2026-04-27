@@ -4,6 +4,12 @@
 .users-page {
   padding: $space-xs $space-lg $space-lg;
 
+  &__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
   @include respond-to('mobile') {
     padding: $space-xs $space-md $space-md;
   }
@@ -19,7 +25,7 @@
     align-items: center;
     gap: $space-sm;
     padding: $space-md;
-    border-radius: 4px;
+    border-radius: $radius-default;
     background-color: var(--mat-sys-error-container);
     color: var(--mat-sys-on-error-container);
     margin-bottom: $space-md;
@@ -28,12 +34,28 @@
   &__header {
     display: flex;
     align-items: center;
-    gap: $space-sm;
-    margin-bottom: $space-sm;
+    gap: $spacing-md;
+    margin-bottom: $spacing-md;
 
     @include respond-to('mobile') {
       flex-wrap: wrap;
-      margin-bottom: $space-md;
+    }
+  }
+
+  &__controls-group {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+
+    @include respond-to('mobile') {
+      flex: 1 1 100%;
+      justify-content: space-between;
+    }
+  }
+
+  &__add-btn {
+    @include respond-to('mobile') {
+      flex: 1 1 100%;
     }
   }
 
@@ -53,6 +75,10 @@
   // Desktop: comfortable table
   &__table {
     width: 100%;
+  }
+
+  .mat-column-actions {
+    text-align: right;
   }
 
   // Mobile: card grid replaces table
@@ -98,10 +124,32 @@
   }
 
   &__card {
+    border-radius: $radius-default;
+    transition: box-shadow 0.2s ease-in-out;
+
+    &-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
     &-username {
       font-weight: 500;
       font-size: 1rem;
-      margin: 0 0 $space-xs;
+      margin: 0;
+    }
+
+    &-actions {
+      display: flex;
+      align-items: center;
+      gap: $space-xs;
+    }
+
+    &-status {
+      display: flex;
+      align-items: center;
+      gap: $spacing-sm;
+      margin-bottom: $space-xs;
     }
   }
 }
@@ -109,7 +157,7 @@
 .role-chip {
   display: inline-block;
   padding: $space-xs $space-sm;
-  border-radius: 12px;
+  border-radius: $radius-pill;
   font-size: 0.75rem;
   font-weight: 500;
   text-transform: capitalize;

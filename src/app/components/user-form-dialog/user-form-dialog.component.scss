@@ -4,6 +4,7 @@
 form {
   display: flex;
   flex-direction: column;
+  gap: $spacing-lg;
   padding-top: $space-sm;
   min-width: $dialog-min-width;
 

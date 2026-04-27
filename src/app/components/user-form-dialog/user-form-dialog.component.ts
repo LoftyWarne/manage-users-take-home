@@ -1,4 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { TitleCasePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -20,6 +21,7 @@ export interface UserFormDialogResult {
   selector: 'app-user-form-dialog',
   standalone: true,
   imports: [
+    TitleCasePipe,
     ReactiveFormsModule,
     MatButtonModule,
     MatDialogModule,

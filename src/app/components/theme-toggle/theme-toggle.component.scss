@@ -1,3 +1,7 @@
 .theme-toggle__check {
   margin-left: auto;
 }
+
+.theme-toggle__item--active {
+  background-color: var(--mat-sys-surface-container-high);
+}

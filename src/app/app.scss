@@ -1,6 +1,23 @@
 @use 'styles/tokens' as *;
 @use 'styles/mixins' as *;
 
+mat-toolbar {
+  padding-inline: 0;
+}
+
+.toolbar__container {
+  display: flex;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  padding-inline: $space-lg;
+
+  @include respond-to('mobile') {
+    padding-inline: $space-md;
+  }
+}
+
 .toolbar-spacer {
   flex: 1 1 auto;
 }

@@ -20,7 +20,7 @@
       <mat-label>Role</mat-label>
       <mat-select formControlName="role">
         @for (role of roles; track role) {
-          <mat-option [value]="role">{{ role }}</mat-option>
+          <mat-option [value]="role">{{ role | titlecase }}</mat-option>
         }
       </mat-select>
     </mat-form-field>

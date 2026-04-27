@@ -1,4 +1,5 @@
 @use '@angular/material' as mat;
+@use 'styles/tokens' as *;
 
 html {
   color-scheme: light dark;
@@ -36,4 +37,52 @@ body {
 body {
   margin: 0;
   font-family: Roboto, 'Helvetica Neue', sans-serif;
+}
+
+// === Material overrides ===
+
+// Dialog shape
+html {
+  --mdc-dialog-container-shape: #{$radius-lg};
+}
+
+// Dialog backdrop — translucent so underlying content is faintly visible
+.cdk-overlay-dark-backdrop {
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+// Floating label background in dialogs — prevents border striking through label text
+.mat-mdc-dialog-container .mdc-floating-label {
+  background-color: var(--mat-sys-surface-container-high);
+  padding: 0 4px;
+}
+
+// Search field focus ring
+.users-page__search:focus-within .mdc-text-field--outlined {
+  box-shadow: 0 0 0 3px var(--mat-sys-primary-container);
+}
+
+// Table row hover (mat-mdc-row cannot be reached from component SCSS)
+tr.mat-mdc-row {
+  transition: background-color 0.2s ease-in-out;
+
+  &:hover {
+    background-color: var(--mat-sys-surface-container-lowest);
+  }
+}
+
+// Action icon hover colours
+.users-page__edit-btn:hover mat-icon {
+  color: var(--mat-sys-primary);
+  transition: color 0.2s ease-in-out;
+}
+
+.users-page__delete-btn:hover mat-icon {
+  color: var(--mat-sys-error);
+  transition: color 0.2s ease-in-out;
+}
+
+// Card content padding (mat-mdc-card-content is outside emulated encapsulation scope)
+.users-page__card .mat-mdc-card-content {
+  padding: $spacing-lg;
 }
