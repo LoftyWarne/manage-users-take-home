@@ -1,10 +1,16 @@
 @use 'styles/tokens' as *;
+@use 'styles/mixins' as *;
 
 form {
   display: flex;
   flex-direction: column;
   padding-top: $space-sm;
   min-width: $dialog-min-width;
+
+  @include respond-to('mobile') {
+    min-width: unset;
+    width: 100%;
+  }
 }
 
 mat-form-field {

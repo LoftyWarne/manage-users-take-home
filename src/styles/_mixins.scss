@@ -1,5 +1,21 @@
 @use 'tokens' as *;
 
+@mixin respond-to($breakpoint) {
+  @if $breakpoint == 'mobile' {
+    @media (max-width: #{$breakpoint-mobile}) {
+      @content;
+    }
+  } @else if $breakpoint == 'tablet-up' {
+    @media (min-width: #{$breakpoint-mobile + 1}) {
+      @content;
+    }
+  } @else if $breakpoint == 'desktop-up' {
+    @media (min-width: #{$breakpoint-tablet + 1}) {
+      @content;
+    }
+  }
+}
+
 @mixin role-chip($role) {
   @if $role == 'admin' {
     background-color: light-dark(#{$role-admin-bg}, #{$role-admin-bg-dark});

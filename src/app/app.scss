@@ -1,3 +1,17 @@
+@use 'styles/tokens' as *;
+@use 'styles/mixins' as *;
+
 .toolbar-spacer {
   flex: 1 1 auto;
+}
+
+// Ensure toolbar title doesn't overflow on narrow screens
+mat-toolbar span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include respond-to('mobile') {
+    font-size: 1rem;
+  }
 }

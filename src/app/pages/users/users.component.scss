@@ -4,6 +4,10 @@
 .users-page {
   padding: $space-lg;
 
+  @include respond-to('mobile') {
+    padding: $space-md;
+  }
+
   &__spinner {
     display: flex;
     justify-content: center;
@@ -29,24 +33,59 @@
 
     h1 {
       margin: 0;
+      white-space: nowrap;
+    }
+
+    @include respond-to('mobile') {
+      flex-direction: column;
+      align-items: stretch;
+      gap: $space-sm;
+      margin-bottom: $space-md;
+
+      h1 {
+        margin-bottom: $space-xs;
+      }
     }
   }
 
   &__search {
     flex: 1;
+
+    @include respond-to('mobile') {
+      width: 100%;
+    }
   }
 
+  // Desktop: comfortable table
   &__table {
     width: 100%;
+    display: block;
+  }
+
+  // Mobile: card grid replaces table
+  &__cards {
+    display: none;
+  }
+
+  @include respond-to('mobile') {
+    &__table {
+      display: none;
+    }
+
+    &__cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: $space-sm;
+
+      @media (min-width: 480px) {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
   }
 
   &__row--disabled {
     opacity: $disabled-opacity;
     transition: opacity 150ms ease;
-  }
-
-  &__cards {
-    display: none;
   }
 
   &__empty {
@@ -56,8 +95,6 @@
   }
 
   &__card {
-    margin-bottom: $space-sm;
-
     &-username {
       font-weight: 500;
       font-size: 1rem;
