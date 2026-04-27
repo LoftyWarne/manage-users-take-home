@@ -23,6 +23,7 @@ import {
 } from '../../components/user-form-dialog/user-form-dialog.component';
 import { UsersService } from '../../services/users.service';
 import { User } from '../../models/user';
+import { toCsv } from '../../utils/csv.util';
 
 @Component({
   selector: 'app-users',
@@ -113,6 +114,18 @@ export class UsersComponent {
     } catch {
       this.snackBar.open('Failed to delete user', 'Close', { duration: 5000 });
     }
+  }
+
+  exportCsv(): void {
+    const csv = toCsv(this.filteredUsers());
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const today = new Date().toISOString().slice(0, 10);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `users-${today}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   async openAddDialog(): Promise<void> {

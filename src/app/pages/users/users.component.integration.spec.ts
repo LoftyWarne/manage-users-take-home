@@ -223,4 +223,20 @@ describe('UsersComponent Integration', () => {
     const togglesInPage = fixture.nativeElement.querySelectorAll('app-theme-toggle');
     expect(togglesInPage.length).toBe(0);
   });
+
+  it('INT-12: Export button is disabled when the filtered list is empty', () => {
+    setup([]);
+    const btn: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '[aria-label="Export users to CSV"]',
+    );
+    expect(btn).toBeTruthy();
+    expect(btn.disabled).toBeTrue();
+  });
+
+  it('INT-13: clicking Export with a non-empty list calls exportCsv()', () => {
+    setup([makeUser('1', 'alice')]);
+    const exportSpy = spyOn(fixture.componentInstance, 'exportCsv');
+    fixture.nativeElement.querySelector('[aria-label="Export users to CSV"]').click();
+    expect(exportSpy).toHaveBeenCalledTimes(1);
+  });
 });

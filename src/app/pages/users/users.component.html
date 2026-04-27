@@ -38,6 +38,16 @@
           </button>
         }
       </mat-form-field>
+      <button
+        mat-stroked-button
+        aria-label="Export users to CSV"
+        matTooltip="Export users to CSV"
+        [disabled]="filteredUsers().length === 0"
+        (click)="exportCsv()"
+      >
+        <mat-icon>download</mat-icon>
+        Export CSV
+      </button>
       <button mat-flat-button color="primary" aria-label="Add user" (click)="openAddDialog()">
         Add User
       </button>
