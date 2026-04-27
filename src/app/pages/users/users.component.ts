@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatSlideToggleModule, MatSlideToggleChange } from '@angular/material/slide-toggle';
@@ -38,6 +39,7 @@ import { toCsv } from '../../utils/csv.util';
     MatInputModule,
     MatProgressSpinnerModule,
     MatSlideToggleModule,
+    MatPaginatorModule,
     MatSortModule,
     MatTableModule,
     MatTooltipModule,
@@ -57,6 +59,8 @@ export class UsersComponent {
   readonly searchTerm = signal('');
   readonly sortState = signal<Sort>({ active: '', direction: '' });
   readonly showDisabled = signal(true);
+  readonly pageIndex = signal(0);
+  readonly pageSize = signal(10);
 
   readonly filteredUsers = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
@@ -81,22 +85,44 @@ export class UsersComponent {
     });
   });
 
+  readonly paginatedUsers = computed(() => {
+    const start = this.pageIndex() * this.pageSize();
+    return this.filteredUsers().slice(start, start + this.pageSize());
+  });
+
   readonly displayedColumns = ['username', 'role', 'status', 'createdAt', 'actions'];
+
+  constructor() {
+    effect(() => {
+      const maxPage = Math.max(0, Math.ceil(this.filteredUsers().length / this.pageSize()) - 1);
+      if (untracked(this.pageIndex) > maxPage) {
+        this.pageIndex.set(maxPage);
+      }
+    });
+  }
 
   retryLoad(): void {
     window.location.reload();
   }
 
   onSearchInput(event: Event): void {
+    this.pageIndex.set(0);
     this.searchTerm.set((event.target as HTMLInputElement).value);
   }
 
   onSortChange(sort: Sort): void {
+    this.pageIndex.set(0);
     this.sortState.set(sort);
   }
 
   onToggleShowDisabled(event: MatSlideToggleChange): void {
+    this.pageIndex.set(0);
     this.showDisabled.set(event.checked);
+  }
+
+  onPageChange(event: PageEvent): void {
+    this.pageIndex.set(event.pageIndex);
+    this.pageSize.set(event.pageSize);
   }
 
   async onToggleDisabled(user: User, event: MatSlideToggleChange): Promise<void> {

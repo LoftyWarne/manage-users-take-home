@@ -117,6 +117,10 @@
     }
   }
 
+  &__paginator {
+    margin-top: $space-xs;
+  }
+
   &__empty {
     padding: $space-xl 0;
     text-align: center;

@@ -1096,7 +1096,7 @@ exportCsv(): void {
 
 ---
 
-## FEAT-9C: Additional Functionality — Show / hide disabled users
+## FEAT-9c: Additional Functionality — Show / hide disabled users
 
 **Goal:** A toggle in the page header lets the user hide disabled accounts from the list; the filter composes with search and sort.
 
@@ -1113,7 +1113,7 @@ exportCsv(): void {
 - `src/app/pages/users/users.component.integration.spec.ts` — fix INT-09 toggle selector; add INT-14
 - `design-decisions.md` — add DEC-34
 - `feature-specs.md` — this file
-- `test-plan.md` — add §3.8, INT-14 row, §5.8c manual QA, FEAT-9C row in execution table
+- `test-plan.md` — add §3.8, INT-14 row, §5.8c manual QA, FEAT-9c row in execution table
 - `README.md` — add "Filter disabled" feature bullet
 
 **Acceptance criteria:**
@@ -1192,6 +1192,88 @@ readonly filteredUsers = computed(() => {
 - [x] README updated
 
 **Commit:** `feat: toggle show/hide disabled users`
+
+---
+
+## FEAT-9d: Additional Functionality — Client-side pagination
+
+**Goal:** A `MatPaginator` beneath the table (and card grid) limits visible rows to a configurable page size, with automatic page-clamp so live deletions never leave the user stranded on an empty page.
+
+**Depends on:** FEAT-9c (`filteredUsers` computed already chains filter → sort; this adds a slice stage via `paginatedUsers`).
+**Enables:** Nothing blocked — this is a usability/scalability polish feature.
+
+**Prerequisites:** FEAT-9c complete.
+
+**Files touched:**
+
+- `src/app/pages/users/users.component.ts` — add `pageIndex`/`pageSize` signals; `paginatedUsers` computed; `onPageChange` handler; `effect` for page-clamp; reset `pageIndex` in search/sort/filter handlers
+- `src/app/pages/users/users.component.html` — swap `filteredUsers()` → `paginatedUsers()` on table + cards; add `<mat-paginator>` after card grid
+- `src/app/pages/users/users.component.scss` — `$space-xs` top margin on paginator
+- `feature-specs.md` — this entry
+- `test-plan.md` — add §3.9, §5.8d, FEAT-9d row in execution table
+
+**Acceptance criteria:**
+
+- [ ] `MatPaginator` visible below the list (below the card grid on mobile; below the table on desktop)
+- [ ] Default page size is 10; page-size options are 10 / 25 / 50
+- [ ] Navigating to the next page shows the correct slice of `filteredUsers()`
+- [ ] Changing page size resets to page 1 and shows the right slice
+- [ ] Searching, toggling the disabled filter, or changing sort resets page to 1
+- [ ] Deleting the last user on a non-first page automatically moves to the highest valid page (page-clamp)
+- [ ] Paginator `[length]` reflects the full filtered count, not just the current page
+- [ ] CSV export always exports all `filteredUsers()`, never only the current page
+
+**Implementation notes:**
+
+```ts
+// Two new signals
+readonly pageIndex = signal(0);
+readonly pageSize  = signal(10);
+
+// Slices filteredUsers() to the current page window
+readonly paginatedUsers = computed(() => {
+  const start = this.pageIndex() * this.pageSize();
+  return this.filteredUsers().slice(start, start + this.pageSize());
+});
+
+// Clamps pageIndex when filteredUsers shrinks (live deletions, filter changes)
+constructor() {
+  effect(() => {
+    const maxPage = Math.max(0, Math.ceil(this.filteredUsers().length / this.pageSize()) - 1);
+    if (untracked(this.pageIndex) > maxPage) {
+      this.pageIndex.set(maxPage);
+    }
+  });
+}
+```
+
+- `untracked(this.pageIndex)` reads the current index without making the effect re-run when only `pageIndex` changes — avoids an extra reactive cycle.
+- `filteredUsers()` is still used for `[length]` on the paginator and in `exportCsv()` — no change to either.
+- A single `<mat-paginator>` is placed after the cards `</div>` so it is always visible regardless of which layout (table vs. cards) is active at the current breakpoint.
+
+**Manual test:**
+
+1. `ng serve` → seed > 10 users
+2. Confirm only 10 rows visible by default; paginator shows correct total
+3. Navigate to page 2 → correct 10 users shown
+4. Change page size to 25 → page resets to 1
+5. Type a search term while on page 2 → page resets to 1
+6. Toggle "Include disabled" while on page 2 → page resets to 1
+7. While on page 2, delete every user on that page → paginator auto-advances to page 1
+8. Export CSV with a filter active → all filtered rows in file, not just current page
+
+**Definition of done:**
+
+- [x] `pageIndex` / `pageSize` signals added
+- [x] `paginatedUsers` computed added; table and card `@for` bound to it
+- [x] `effect` page-clamp added (auto-navigate on live shrink)
+- [x] `pageIndex` reset in `onSearchInput`, `onSortChange`, `onToggleShowDisabled`
+- [x] `<mat-paginator>` in template with correct bindings
+- [x] `exportCsv()` unchanged — still exports `filteredUsers()`
+- [x] test-plan.md updated (§3.9, §5.8d, execution table)
+- [x] All 91 existing tests still pass
+
+**Commit:** `feat: add client-side pagination with auto page-clamp on live updates`
 
 ---
 

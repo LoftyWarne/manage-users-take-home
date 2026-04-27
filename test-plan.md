@@ -249,7 +249,26 @@ THEME-06 mutates `document.documentElement`, which is a shared global in Karma's
 afterEach(() => document.documentElement.removeAttribute('data-theme'));
 ```
 
-### 3.8 Disabled filter (FEAT-9C)
+### 3.9 Pagination (FEAT-9d)
+
+**File:** `src/app/pages/users/users.component.spec.ts` (focused block)
+
+**Test cases:**
+
+| #      | Description                                                                                               | Covers                |
+| ------ | --------------------------------------------------------------------------------------------------------- | --------------------- |
+| PAG-01 | `pageIndex` defaults to 0 and `pageSize` defaults to 10                                                   | Default state         |
+| PAG-02 | `paginatedUsers()` returns the first `pageSize` items from `filteredUsers()`                              | Slice — first page    |
+| PAG-03 | `paginatedUsers()` returns the correct slice on page 2                                                    | Slice — second page   |
+| PAG-04 | `onPageChange()` updates `pageIndex` and `pageSize`                                                       | Handler               |
+| PAG-05 | `onSearchInput()` resets `pageIndex` to 0                                                                 | Reset on search       |
+| PAG-06 | `onSortChange()` resets `pageIndex` to 0                                                                  | Reset on sort         |
+| PAG-07 | `onToggleShowDisabled()` resets `pageIndex` to 0                                                          | Reset on filter       |
+| PAG-08 | Page-clamp: when `filteredUsers()` shrinks so current page is empty, `pageIndex` moves to last valid page | Live-update edge case |
+
+---
+
+### 3.8 Disabled filter (FEAT-9c)
 
 **File:** `src/app/pages/users/users.component.spec.ts` (focused block)
 
@@ -413,7 +432,7 @@ Run this on the **deployed URL**, not localhost, before submitting. Everything b
 - [ ] Export CSV while sorted → downloaded file rows are in sort order
 - [ ] On mobile width → no sort arrows visible in card grid
 
-### 5.8c Show/hide disabled (FEAT-9C)
+### 5.8c Show/hide disabled (FEAT-9c)
 
 - [ ] "Include disabled" toggle visible in page header (between search bar and Export button)
 - [ ] Toggle off → disabled users disappear immediately; enabled users remain
@@ -422,6 +441,19 @@ Run this on the **deployed URL**, not localhost, before submitting. Everything b
 - [ ] Toggle off + sort → sort applies only to enabled subset
 - [ ] Export CSV with toggle off → CSV contains only enabled users
 - [ ] Empty state (all users disabled, toggle off) → "No enabled users." message shown
+
+### 5.8d Pagination (FEAT-9d)
+
+- [ ] Paginator visible below the list; default page size is 10
+- [ ] Seed > 10 users → only 10 rows shown; paginator displays correct total count
+- [ ] Navigate to page 2 → correct next batch of users shown
+- [ ] Change page size to 25 → page resets to 1; 25 (or fewer) rows visible
+- [ ] Search while on page 2 → page resets to 1
+- [ ] Toggle "Include disabled" while on page 2 → page resets to 1
+- [ ] Sort while on page 2 → page resets to 1
+- [ ] Delete every user on page 2 → paginator automatically moves to page 1 (page-clamp)
+- [ ] Export CSV with filter active → file contains all filtered rows, not just the current page
+- [ ] On mobile width → paginator visible below card grid
 
 ### 5.9 Polish & a11y
 
@@ -537,7 +569,8 @@ Don't write all tests at the end. Write them alongside each feature, per the bui
 | FEAT-08c (responsive)     | RESP-01–04 + manual QA section 5.9c                             |
 | FEAT-09 (CSV export)      | CSV-01–10, INT-12, INT-13                                       |
 | FEAT-09b (sort)           | SORT-01–06                                                      |
-| FEAT-9C (disabled filter) | DISABLED-01–06, INT-14, manual QA section 5.8c                  |
+| FEAT-9c (disabled filter) | DISABLED-01–06, INT-14, manual QA section 5.8c                  |
+| FEAT-9d (pagination)      | PAG-01–08, manual QA section 5.8d                               |
 | FEAT-10 (rules deploy)    | RULE-01–10                                                      |
 | FEAT-11 (hosting deploy)  | Full manual QA (section 5)                                      |
 

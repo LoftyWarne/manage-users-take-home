@@ -70,7 +70,7 @@
       <table
         mat-table
         matSort
-        [dataSource]="filteredUsers()"
+        [dataSource]="paginatedUsers()"
         (matSortChange)="onSortChange($event)"
         class="users-page__table"
       >
@@ -149,7 +149,7 @@
       </table>
 
       <div class="users-page__cards">
-        @for (user of filteredUsers(); track user.id) {
+        @for (user of paginatedUsers(); track user.id) {
           <mat-card class="users-page__card" [class.users-page__row--disabled]="user.disabled">
             <mat-card-content>
               <div class="users-page__card-header">
@@ -200,6 +200,16 @@
           }
         }
       </div>
+
+      <mat-paginator
+        class="users-page__paginator"
+        [length]="filteredUsers().length"
+        [pageSize]="pageSize()"
+        [pageIndex]="pageIndex()"
+        [pageSizeOptions]="[10, 25, 50]"
+        (page)="onPageChange($event)"
+        aria-label="Page through users"
+      />
     }
   </div>
 </div>
