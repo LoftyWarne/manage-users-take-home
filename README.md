@@ -25,6 +25,8 @@ Open http://localhost:4200. Connects to the production Firestore instance.
 - **Enable / Disable** — slide toggle; disabled rows visually greyed
 - **Delete** — routed through a Cloud Function; direct client delete blocked by Firestore rules
 - **Search** — client-side substring filter on username or role, case-insensitive
+- **Sort** — click any column header (username, role, or date) to sort ascending/descending; CSV export respects the active sort
+- **CSV export** — download the current filtered+sorted list as an RFC 4180 CSV file
 - **Theme** — light / dark / system toggle; persists to `localStorage`; no flash-of-wrong-theme on reload
 - **Responsive** — `MatTable` on tablet/desktop; card grid below 600 px; CSS-only
 
@@ -40,7 +42,6 @@ Built with [Claude Code](https://claude.ai/code) as pair-programmer. [`AGENTS.md
 
 - **No authentication.** The brief specifies `username` and `role` only; operator auth not mentioned. Firestore rules gate all writes by schema; reads are public. Happy to add Firebase Auth if expected.
 - **`disabled` field added.** The brief named only `username` and `role`; `disabled` was added to support the enable/disable feature.
-- **CSV export not yet implemented.** Planned (FEAT-09): download filtered users as RFC 4180 CSV.
 - **No automated E2E.** Unit + integration tests cover service logic and component flows; a manual smoke-test checklist covers the full round-trip. Playwright/Cypress was out of scope.
 
 ## Tests

@@ -368,6 +368,32 @@ Run this on the **deployed URL**, not localhost, before submitting. Everything b
 - [ ] Apply search filter → click Export → CSV contains only filtered users
 - [ ] Add user with comma or quote in username → Export → CSV row escapes correctly when reopened
 - [ ] Search to empty result → Export button is disabled (no empty CSV download)
+- [ ] Apply sort → click Export → CSV rows are in the active sort order
+
+### 5.8b Sortable columns (FEAT-09b)
+
+**Unit tests (automated):**
+
+| ID      | Description                                                                   | Pass? |
+| ------- | ----------------------------------------------------------------------------- | ----- |
+| SORT-01 | No active sort → `filteredUsers()` preserves Firestore `createdAt` desc order | ✅    |
+| SORT-02 | Sort by username asc → rows ordered A→Z                                       | ✅    |
+| SORT-03 | Sort by username desc → rows ordered Z→A                                      | ✅    |
+| SORT-04 | Sort by role asc → rows ordered alphabetically by role                        | ✅    |
+| SORT-05 | Sort by createdAt asc → oldest first                                          | ✅    |
+| SORT-06 | Sort + search combined → sort applied to filtered subset only                 | ✅    |
+
+**Manual QA:**
+
+- [ ] Click Username header → arrow appears, rows sort A→Z
+- [ ] Click Username header again → arrow flips, rows sort Z→A
+- [ ] Click Username header a third time → arrow gone, reverts to `createdAt` desc order
+- [ ] Repeat above for Role and Created columns
+- [ ] Status and Actions columns have no sort arrow and are not clickable
+- [ ] Apply search filter while sorted → filtered subset stays sorted
+- [ ] Apply sort while filtered → sort applies to filtered subset only
+- [ ] Export CSV while sorted → downloaded file rows are in sort order
+- [ ] On mobile width → no sort arrows visible in card grid
 
 ### 5.9 Polish & a11y
 
@@ -482,6 +508,7 @@ Don't write all tests at the end. Write them alongside each feature, per the bui
 | FEAT-08b (theme)          | THEME-01–06 + manual QA section 5.9b                            |
 | FEAT-08c (responsive)     | RESP-01–04 + manual QA section 5.9c                             |
 | FEAT-09 (CSV export)      | CSV-01–10, INT-12, INT-13                                       |
+| FEAT-09b (sort)           | SORT-01–06                                                      |
 | FEAT-10 (rules deploy)    | RULE-01–10                                                      |
 | FEAT-11 (hosting deploy)  | Full manual QA (section 5)                                      |
 

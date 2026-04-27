@@ -53,14 +53,20 @@
       </button>
     </div>
 
-    <table mat-table [dataSource]="filteredUsers()" class="users-page__table">
+    <table
+      mat-table
+      matSort
+      [dataSource]="filteredUsers()"
+      (matSortChange)="onSortChange($event)"
+      class="users-page__table"
+    >
       <ng-container matColumnDef="username">
-        <th mat-header-cell *matHeaderCellDef>Username</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Username</th>
         <td mat-cell *matCellDef="let user">{{ user.username }}</td>
       </ng-container>
 
       <ng-container matColumnDef="role">
-        <th mat-header-cell *matHeaderCellDef>Role</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Role</th>
         <td mat-cell *matCellDef="let user">
           <span class="role-chip role-chip--{{ user.role }}">{{ user.role }}</span>
         </td>
@@ -79,7 +85,7 @@
       </ng-container>
 
       <ng-container matColumnDef="createdAt">
-        <th mat-header-cell *matHeaderCellDef>Created</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Created</th>
         <td mat-cell *matCellDef="let user">
           {{ user.createdAt.toDate() | date: 'd MMM yyyy, HH:mm' }}
         </td>

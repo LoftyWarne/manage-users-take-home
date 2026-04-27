@@ -689,3 +689,19 @@ See `test-plan.md` for full test strategy.
 - ✅ Individual features can be reviewed in isolation via `git show`
 
 ---
+
+### DEC-33: Client-side sort via signal + MatSort event binding (no ViewChild)
+
+**Status:** Accepted.
+
+**Context:** MatSort's traditional pattern uses `@ViewChild(MatSort)` + `afterViewInit` to wire sort state into a `MatTableDataSource`. That pattern relies on an imperative subscription, which doesn't trigger zoneless change detection.
+
+**Decision:** Bind `(matSortChange)` directly on the `<table matSort>` element. The handler calls `sortState.set(sort)` — a signal mutation that zoneless CD picks up automatically. The `filteredUsers` computed chains filter → sort; when `sortState` is `{ active: '', direction: '' }` the Firestore order is preserved unchanged.
+
+**Consequences:**
+
+- ✅ No zone dependency; no `@ViewChild` lifecycle dance
+- ✅ Sort logic is a pure function inside `computed()` — trivially testable
+- ✅ `exportCsv()` calls `toCsv(filteredUsers())` so CSV respects the active sort for free
+- ✅ Consistent with the existing signals-first architecture
+- ❌ Stable sort not guaranteed for equal values — acceptable given dataset size

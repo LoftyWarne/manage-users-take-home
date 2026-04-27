@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatSlideToggleModule, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -37,6 +38,7 @@ import { toCsv } from '../../utils/csv.util';
     MatInputModule,
     MatProgressSpinnerModule,
     MatSlideToggleModule,
+    MatSortModule,
     MatTableModule,
     MatTooltipModule,
   ],
@@ -53,13 +55,27 @@ export class UsersComponent {
   readonly error = this.usersService.error;
 
   readonly searchTerm = signal('');
+  readonly sortState = signal<Sort>({ active: '', direction: '' });
 
   readonly filteredUsers = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
-    if (!term) return this.users();
-    return this.users().filter(
-      (u) => u.username.toLowerCase().includes(term) || u.role.toLowerCase().includes(term),
-    );
+    const { active, direction } = this.sortState();
+
+    const result = term
+      ? this.users().filter(
+          (u) => u.username.toLowerCase().includes(term) || u.role.toLowerCase().includes(term),
+        )
+      : this.users();
+
+    if (!active || !direction) return result;
+
+    return [...result].sort((a, b) => {
+      let cmp = 0;
+      if (active === 'username') cmp = a.username.localeCompare(b.username);
+      else if (active === 'role') cmp = a.role.localeCompare(b.role);
+      else if (active === 'createdAt') cmp = a.createdAt.toMillis() - b.createdAt.toMillis();
+      return direction === 'asc' ? cmp : -cmp;
+    });
   });
 
   readonly displayedColumns = ['username', 'role', 'status', 'createdAt', 'actions'];
@@ -70,6 +86,10 @@ export class UsersComponent {
 
   onSearchInput(event: Event): void {
     this.searchTerm.set((event.target as HTMLInputElement).value);
+  }
+
+  onSortChange(sort: Sort): void {
+    this.sortState.set(sort);
   }
 
   async onToggleDisabled(user: User, event: MatSlideToggleChange): Promise<void> {

@@ -8,13 +8,21 @@ import { UsersComponent } from './users.component';
 import { UsersService } from '../../services/users.service';
 import { User } from '../../models/user';
 
-const makeUser = (id: string, username: string, role: User['role'] = 'viewer'): User => ({
-  id,
-  username,
-  role,
-  disabled: false,
-  createdAt: { toDate: () => new Date('2026-04-24T14:32:00Z') } as unknown as Timestamp,
-});
+const makeUser = (
+  id: string,
+  username: string,
+  role: User['role'] = 'viewer',
+  createdAtIso = '2026-04-24T14:32:00Z',
+): User => {
+  const ms = new Date(createdAtIso).getTime();
+  return {
+    id,
+    username,
+    role,
+    disabled: false,
+    createdAt: { toDate: () => new Date(createdAtIso), toMillis: () => ms } as unknown as Timestamp,
+  };
+};
 
 describe('UsersComponent — filteredUsers computed signal', () => {
   let fixture: ComponentFixture<UsersComponent>;
@@ -103,5 +111,85 @@ describe('UsersComponent — filteredUsers computed signal', () => {
     expect(fixture.componentInstance.filteredUsers().length).toBe(1);
     fixture.componentInstance.searchTerm.set('');
     expect(fixture.componentInstance.filteredUsers().length).toBe(2);
+  });
+});
+
+describe('UsersComponent — sortable columns', () => {
+  let fixture: ComponentFixture<UsersComponent>;
+
+  function setup(users: User[]): void {
+    TestBed.configureTestingModule({
+      imports: [UsersComponent],
+      providers: [
+        provideZonelessChangeDetection(),
+        {
+          provide: UsersService,
+          useValue: {
+            users: signal(users),
+            loading: signal(false),
+            error: signal(false),
+            addUser: () => Promise.resolve(),
+          },
+        },
+        { provide: MatDialog, useValue: jasmine.createSpyObj('MatDialog', ['open']) },
+        { provide: MatSnackBar, useValue: jasmine.createSpyObj('MatSnackBar', ['open']) },
+      ],
+    });
+    fixture = TestBed.createComponent(UsersComponent);
+    fixture.detectChanges();
+  }
+
+  it('SORT-01: no active sort preserves original order', () => {
+    setup([makeUser('1', 'zara'), makeUser('2', 'alice'), makeUser('3', 'mike')]);
+    const usernames = fixture.componentInstance.filteredUsers().map((u) => u.username);
+    expect(usernames).toEqual(['zara', 'alice', 'mike']);
+  });
+
+  it('SORT-02: sort by username asc orders A→Z', () => {
+    setup([makeUser('1', 'zara'), makeUser('2', 'alice'), makeUser('3', 'mike')]);
+    fixture.componentInstance.onSortChange({ active: 'username', direction: 'asc' });
+    const usernames = fixture.componentInstance.filteredUsers().map((u) => u.username);
+    expect(usernames).toEqual(['alice', 'mike', 'zara']);
+  });
+
+  it('SORT-03: sort by username desc orders Z→A', () => {
+    setup([makeUser('1', 'zara'), makeUser('2', 'alice'), makeUser('3', 'mike')]);
+    fixture.componentInstance.onSortChange({ active: 'username', direction: 'desc' });
+    const usernames = fixture.componentInstance.filteredUsers().map((u) => u.username);
+    expect(usernames).toEqual(['zara', 'mike', 'alice']);
+  });
+
+  it('SORT-04: sort by role asc orders alphabetically', () => {
+    setup([
+      makeUser('1', 'a', 'viewer'),
+      makeUser('2', 'b', 'admin'),
+      makeUser('3', 'c', 'editor'),
+    ]);
+    fixture.componentInstance.onSortChange({ active: 'role', direction: 'asc' });
+    const roles = fixture.componentInstance.filteredUsers().map((u) => u.role);
+    expect(roles).toEqual(['admin', 'editor', 'viewer']);
+  });
+
+  it('SORT-05: sort by createdAt asc puts oldest first', () => {
+    setup([
+      makeUser('1', 'newest', 'viewer', '2026-04-26T00:00:00Z'),
+      makeUser('2', 'oldest', 'viewer', '2026-04-24T00:00:00Z'),
+      makeUser('3', 'middle', 'viewer', '2026-04-25T00:00:00Z'),
+    ]);
+    fixture.componentInstance.onSortChange({ active: 'createdAt', direction: 'asc' });
+    const usernames = fixture.componentInstance.filteredUsers().map((u) => u.username);
+    expect(usernames).toEqual(['oldest', 'middle', 'newest']);
+  });
+
+  it('SORT-06: sort + search — sort applied to filtered subset only', () => {
+    setup([
+      makeUser('1', 'zara_admin', 'admin'),
+      makeUser('2', 'alice_admin', 'admin'),
+      makeUser('3', 'mike_viewer', 'viewer'),
+    ]);
+    fixture.componentInstance.searchTerm.set('admin');
+    fixture.componentInstance.onSortChange({ active: 'username', direction: 'asc' });
+    const usernames = fixture.componentInstance.filteredUsers().map((u) => u.username);
+    expect(usernames).toEqual(['alice_admin', 'zara_admin']);
   });
 });

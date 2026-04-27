@@ -1024,6 +1024,78 @@ exportCsv(): void {
 
 ---
 
+## FEAT-09b: Sortable table columns
+
+**Goal:** Users can click column headers to sort the table by username, role, or created date; sort applies on top of the existing search filter and is reflected in CSV export.
+
+**Depends on:** FEAT-09 (CSV export uses `filteredUsers()`, which is the same signal being updated here).
+**Enables:** Nothing blocked on this — it's a polish/usability feature added after the core build.
+
+**Prerequisites:**
+
+- FEAT-09 complete (CSV export wired to `filteredUsers()`)
+
+**Files touched:**
+
+- `src/app/pages/users/users.component.ts` — add `MatSortModule`, `Sort` import; add `sortState` signal; update `filteredUsers` computed; add `onSortChange` method
+- `src/app/pages/users/users.component.html` — add `matSort` + `(matSortChange)` to table; add `mat-sort-header` to username, role, createdAt headers
+- `src/app/pages/users/users.component.spec.ts` — update `makeUser` mock to include `toMillis`; add SORT-01–06 test cases
+- `README.md` — add Sort and CSV export to Features list; remove stale "CSV not yet implemented" trade-off note
+- `design-decisions.md` — add DEC-33
+- `feature-specs.md` — this file
+- `test-plan.md` — add SORT test group (§5.8b) and row in execution order table
+
+**Acceptance criteria:**
+
+- [ ] Clicking a sortable column header the first time sorts ascending; clicking again sorts descending; clicking a third time resets to Firestore order
+- [ ] Sortable columns: **Username**, **Role**, **Created** — sort arrow appears on hover/active
+- [ ] Status and Actions columns have no sort header and are not clickable
+- [ ] Sort is applied to the already-filtered set — sort + search interact correctly in both directions
+- [ ] `exportCsv()` downloads rows in the active sort order (no extra wiring — it reads `filteredUsers()`)
+- [ ] On mobile (card grid), no sort UI is visible — consistent with the CSS-visibility approach (table hidden below 600 px)
+- [ ] No network requests triggered by sort — purely client-side
+
+**Implementation notes:**
+
+- Use `(matSortChange)` event binding on `<table matSort>` rather than `@ViewChild(MatSort)`. The event flows through Angular's binding mechanism and triggers zoneless CD via signal mutation. See DEC-33.
+- `sortState` is a signal typed as `Sort` (from `@angular/material/sort`). Default is `{ active: '', direction: '' }` which the `filteredUsers` computed treats as "no sort active" — Firestore `createdAt` desc order is preserved.
+- The computed chains: filter first (existing search logic), then sort. Spread the filtered array before sorting (`[...result].sort(...)`) to avoid mutating the signal's array in place.
+- Sort comparators: `username` / `role` use `localeCompare`; `createdAt` uses `toMillis()` subtraction. The `makeUser` mock in the spec must expose `toMillis` or the `createdAt` sort tests will throw.
+- `MatSortModule` must be added to the component's `imports` array (standalone component).
+
+**Manual test:**
+
+1. `ng serve` → open `http://localhost:4200`
+2. Click **Username** header → rows sort A→Z, arrow points up
+3. Click **Username** again → rows sort Z→A, arrow points down
+4. Click **Username** a third time → arrow disappears, rows return to newest-first order
+5. Repeat steps 2–4 for **Role** and **Created**
+6. Sort by username asc → type a search term → confirm filtered results stay sorted
+7. Clear search → confirm all rows still sorted
+8. Sort by role → click Export CSV → open the downloaded file → confirm rows are in role sort order
+9. Resize browser below 600 px → confirm no sort arrows appear in the card grid
+10. Inspect **Status** and **Actions** header cells → confirm no arrow icon, no pointer cursor
+
+**Gotchas:**
+
+- Don't use `@ViewChild(MatSort)` + subscribe to `sortChange` — imperative subscriptions don't notify zoneless CD. Use `(matSortChange)` event binding instead (DEC-33).
+- `mat-sort-header` must go on `<th mat-header-cell *matHeaderCellDef mat-sort-header>` — if the `matColumnDef` container doesn't match a key in the `MatSort` parent, Material will throw a console error about a missing sort header.
+- The `Timestamp` mock in the spec needs `toMillis()` added — the existing mock only had `toDate()`. Update `makeUser` so all existing tests keep passing (the new method is only called by the sort path).
+- Stable sort is not guaranteed when two rows have identical values for the active column — this is acceptable at the current dataset size.
+
+**Definition of done:**
+
+- [x] `matSort` + `(matSortChange)` on table element
+- [x] `mat-sort-header` on username, role, createdAt headers only
+- [x] `sortState` signal drives sorting inside `filteredUsers` computed
+- [x] DEC-33 added to design-decisions.md
+- [x] SORT-01–06 tests passing
+- [x] README updated
+
+**Commit:** `feat: sortable table columns via signal + MatSort event binding`
+
+---
+
 ## FEAT-10: Deploy rules + Cloud Function to production
 
 **Goal:** Firestore security rules and the `deleteUser` function are live in the real Firebase project.
