@@ -10,8 +10,11 @@ mat-toolbar span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
 
   @include respond-to('mobile') {
-    font-size: 1rem;
+    font-size: 1.375rem;
   }
 }
