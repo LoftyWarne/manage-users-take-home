@@ -89,13 +89,18 @@
         <ng-container matColumnDef="status">
           <th mat-header-cell *matHeaderCellDef>Status</th>
           <td mat-cell *matCellDef="let user">
-            <mat-slide-toggle
-              [checked]="!user.disabled"
-              [disabled]="isPending(user.id)"
-              [attr.aria-label]="user.disabled ? 'Enable user' : 'Disable user'"
-              [matTooltip]="user.disabled ? 'Enable user' : 'Disable user'"
-              (change)="onToggleDisabled(user, $event)"
-            />
+            <div class="users-page__status">
+              <mat-slide-toggle
+                [checked]="!user.disabled"
+                [disabled]="isPending(user.id)"
+                [attr.aria-label]="user.disabled ? 'Enable user' : 'Disable user'"
+                [matTooltip]="user.disabled ? 'Enable user' : 'Disable user'"
+                (change)="onToggleDisabled(user, $event)"
+              />
+              @if (user.disabled) {
+                <span class="status-badge status-badge--disabled">Disabled</span>
+              }
+            </div>
           </td>
         </ng-container>
 
@@ -150,7 +155,12 @@
           <mat-card class="users-page__card" [class.users-page__row--disabled]="user.disabled">
             <mat-card-content>
               <div class="users-page__card-header">
-                <p class="users-page__card-username">{{ user.username }}</p>
+                <p class="users-page__card-username">
+                  {{ user.username }}
+                  @if (user.disabled) {
+                    <span class="status-badge status-badge--disabled">Disabled</span>
+                  }
+                </p>
                 <div class="users-page__card-actions">
                   <button
                     mat-icon-button

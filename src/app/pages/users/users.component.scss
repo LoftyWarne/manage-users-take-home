@@ -103,18 +103,28 @@
   }
 
   &__row--disabled {
-    // Table: dim all cells except the actions column
-    td:not(:last-child) {
+    // Table: dim username/role/created cells. Status cell is left at full
+    // opacity so the "Disabled" badge stays legible; actions stay interactive.
+    .mat-column-username,
+    .mat-column-role,
+    .mat-column-createdAt {
       opacity: $disabled-opacity;
       transition: opacity 150ms ease;
     }
 
-    // Card: dim content but keep action buttons visible
-    mat-card-content > p,
-    mat-card-content > mat-slide-toggle {
+    // Card: dim role + created lines and the status row. Username paragraph
+    // carries the badge so it stays at full opacity; actions stay interactive.
+    mat-card-content > p:not(.users-page__card-username),
+    mat-card-content > .users-page__card-status {
       opacity: $disabled-opacity;
       transition: opacity 150ms ease;
     }
+  }
+
+  &__status {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
   }
 
   &__paginator {
@@ -141,6 +151,10 @@
       font-weight: 500;
       font-size: 1rem;
       margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: $space-sm;
+      flex-wrap: wrap;
     }
 
     &-actions {
@@ -155,6 +169,20 @@
       gap: $space-sm;
       margin-bottom: $space-xs;
     }
+  }
+}
+
+.status-badge {
+  display: inline-block;
+  padding: $space-xs $space-sm;
+  border-radius: $radius-pill;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+
+  &--disabled {
+    background-color: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
   }
 }
 
