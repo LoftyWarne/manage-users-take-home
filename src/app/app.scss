@@ -23,7 +23,7 @@ mat-toolbar {
 }
 
 // Ensure toolbar title doesn't overflow on narrow screens
-mat-toolbar span:first-child {
+.toolbar__title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
