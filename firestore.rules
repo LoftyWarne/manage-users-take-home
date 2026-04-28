@@ -2,7 +2,33 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{userId} {
-      allow read, write: if true;
+      function isValidRole(role) {
+        return role in ['admin', 'editor', 'viewer'];
+      }
+
+      function isValidUsername(username) {
+        return username is string
+          && username.size() >= 1
+          && username.size() <= 50;
+      }
+
+      function isValidUser(data) {
+        return data.keys().hasAll(['username', 'role', 'disabled', 'createdAt'])
+          && isValidUsername(data.username)
+          && isValidRole(data.role)
+          && data.disabled is bool;
+      }
+
+      function isValidNewUser(data) {
+        return isValidUser(data)
+          && data.createdAt == request.time;
+      }
+
+      allow read: if true;
+      allow create: if isValidNewUser(request.resource.data);
+      allow update: if isValidUser(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
     }
   }
 }
