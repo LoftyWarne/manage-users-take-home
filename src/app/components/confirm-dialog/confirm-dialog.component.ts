@@ -14,7 +14,6 @@ export interface ConfirmDialogData {
   standalone: true,
   imports: [MatButtonModule, MatDialogModule],
   templateUrl: './confirm-dialog.component.html',
-  styleUrl: './confirm-dialog.component.scss',
 })
 export class ConfirmDialogComponent {
   private readonly dialogRef = inject(MatDialogRef<ConfirmDialogComponent>);
