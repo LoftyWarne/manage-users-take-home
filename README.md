@@ -2,7 +2,7 @@
 
 A user management dashboard against a live Firebase backend: list, add, edit, enable/disable, delete. Real-time updates, search, sort, pagination, CSV export, light/dark theme, responsive layout.
 
-**Live demo:** _TODO — add Hosting URL after deploy_
+**Live demo:** https://manage-users-take-home.web.app
 **Repo:** https://github.com/LoftyWarne/manage-users-take-home
 
 > Built as a take-home. Angular 20 · AngularFire 20 · Angular Material 3 · Firebase Hosting + Firestore + Cloud Functions v2 · SCSS.
