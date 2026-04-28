@@ -1,0 +1,49 @@
+@use 'styles/tokens' as *;
+
+:host {
+  display: block;
+}
+
+.user-card {
+  border-radius: $radius-default;
+  transition: box-shadow 0.2s ease-in-out;
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  &__username {
+    font-weight: 500;
+    font-size: 1rem;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: $space-sm;
+    flex-wrap: wrap;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+  }
+
+  &__status {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    margin-bottom: $space-xs;
+  }
+}
+
+// Dim role + created lines and the status row when disabled. Username paragraph
+// carries the badge so it stays at full opacity; actions stay interactive.
+:host(.user-card--disabled) {
+  mat-card-content > p:not(.user-card__username),
+  mat-card-content > .user-card__status {
+    opacity: $disabled-opacity;
+    transition: opacity 150ms ease;
+  }
+}

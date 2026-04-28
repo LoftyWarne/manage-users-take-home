@@ -1,5 +1,6 @@
 @use '@angular/material' as mat;
 @use 'styles/tokens' as *;
+@use 'styles/mixins' as *;
 
 html {
   color-scheme: light dark;
@@ -83,6 +84,42 @@ tr.mat-mdc-row {
 }
 
 // Card content padding (mat-mdc-card-content is outside emulated encapsulation scope)
-.users-page__card .mat-mdc-card-content {
+.user-card .mat-mdc-card-content {
   padding: $space-lg;
+}
+
+// Shared chip-style utilities — used by both the desktop table and the user card.
+.status-badge {
+  display: inline-block;
+  padding: $space-xs $space-sm;
+  border-radius: $radius-pill;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+
+  &--disabled {
+    background-color: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+}
+
+.role-chip {
+  display: inline-block;
+  padding: $space-xs $space-sm;
+  border-radius: $radius-pill;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: capitalize;
+
+  &--admin {
+    @include role-chip('admin');
+  }
+
+  &--editor {
+    @include role-chip('editor');
+  }
+
+  &--viewer {
+    @include role-chip('viewer');
+  }
 }

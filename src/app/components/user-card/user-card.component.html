@@ -1,0 +1,46 @@
+@let u = user();
+<mat-card class="user-card">
+  <mat-card-content>
+    <div class="user-card__header">
+      <p class="user-card__username">
+        {{ u.username }}
+        @if (u.disabled) {
+          <span class="status-badge status-badge--disabled">Disabled</span>
+        }
+      </p>
+      <div class="user-card__actions">
+        <button
+          mat-icon-button
+          class="users-page__edit-btn"
+          aria-label="Edit user"
+          matTooltip="Edit user"
+          (click)="onEdit()"
+        >
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          class="users-page__delete-btn"
+          aria-label="Delete user"
+          matTooltip="Delete user"
+          (click)="onDelete()"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    </div>
+    <p>
+      Role: <span class="role-chip role-chip--{{ u.role }}">{{ u.role }}</span>
+    </p>
+    <div class="user-card__status">
+      <span>Status:</span>
+      <mat-slide-toggle
+        [checked]="!u.disabled"
+        [attr.aria-label]="u.disabled ? 'Enable user' : 'Disable user'"
+        [matTooltip]="u.disabled ? 'Enable user' : 'Disable user'"
+        (change)="onToggle($event)"
+      />
+    </div>
+    <p>Created: {{ u.createdAt.toDate() | date: 'd MMM yyyy, HH:mm' }}</p>
+  </mat-card-content>
+</mat-card>

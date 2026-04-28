@@ -2,7 +2,6 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { DatePipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -25,6 +24,7 @@ import {
 } from '../../components/user-form-dialog/user-form-dialog.component';
 import { UsersService } from '../../services/users.service';
 import { User } from '../../models/user';
+import { UserCardComponent } from '../../components/user-card/user-card.component';
 import { toCsv } from '../../utils/csv.util';
 
 const SNACK_SUCCESS_MS = 3000;
@@ -38,7 +38,6 @@ const DISPLAYED_COLUMNS = ['username', 'role', 'status', 'createdAt', 'actions']
   imports: [
     DatePipe,
     MatButtonModule,
-    MatCardModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
@@ -48,6 +47,7 @@ const DISPLAYED_COLUMNS = ['username', 'role', 'status', 'createdAt', 'actions']
     MatSortModule,
     MatTableModule,
     MatTooltipModule,
+    UserCardComponent,
   ],
   templateUrl: './users.component.html',
   styleUrl: './users.component.scss',

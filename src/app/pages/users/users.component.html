@@ -152,51 +152,12 @@
 
       <div class="users-page__cards">
         @for (user of paginatedUsers(); track user.id) {
-          <mat-card class="users-page__card" [class.users-page__row--disabled]="user.disabled">
-            <mat-card-content>
-              <div class="users-page__card-header">
-                <p class="users-page__card-username">
-                  {{ user.username }}
-                  @if (user.disabled) {
-                    <span class="status-badge status-badge--disabled">Disabled</span>
-                  }
-                </p>
-                <div class="users-page__card-actions">
-                  <button
-                    mat-icon-button
-                    class="users-page__edit-btn"
-                    aria-label="Edit user"
-                    matTooltip="Edit user"
-                    (click)="openEditDialog(user)"
-                  >
-                    <mat-icon>edit</mat-icon>
-                  </button>
-                  <button
-                    mat-icon-button
-                    class="users-page__delete-btn"
-                    aria-label="Delete user"
-                    matTooltip="Delete user"
-                    (click)="onDelete(user)"
-                  >
-                    <mat-icon>delete</mat-icon>
-                  </button>
-                </div>
-              </div>
-              <p>
-                Role: <span class="role-chip role-chip--{{ user.role }}">{{ user.role }}</span>
-              </p>
-              <div class="users-page__card-status">
-                <span>Status:</span>
-                <mat-slide-toggle
-                  [checked]="!user.disabled"
-                  [attr.aria-label]="user.disabled ? 'Enable user' : 'Disable user'"
-                  [matTooltip]="user.disabled ? 'Enable user' : 'Disable user'"
-                  (change)="onToggleDisabled(user, $event)"
-                />
-              </div>
-              <p>Created: {{ user.createdAt.toDate() | date: 'd MMM yyyy, HH:mm' }}</p>
-            </mat-card-content>
-          </mat-card>
+          <app-user-card
+            [user]="user"
+            (edit)="openEditDialog($event)"
+            (remove)="onDelete($event)"
+            (toggleDisabled)="onToggleDisabled($event.user, $event.event)"
+          />
         } @empty {
           <p class="users-page__empty">{{ emptyMessage() }}</p>
         }
