@@ -41,7 +41,7 @@ Built with [Claude Code](https://claude.ai/code) as pair-programmer. [`AGENTS.md
 
 ## Trade-offs
 
-- **No authentication.** The brief specifies `username` and `role` only; operator auth not mentioned. Firestore rules gate all writes by schema; reads are public. Happy to add Firebase Auth if expected.
+- **No authentication — public read/write.** The brief specifies `username` and `role` only; operator auth not mentioned. Anyone with the URL can list, create, update, enable/disable, and delete users. The `deleteUser` Cloud Function is deployed with `invoker: 'public'` for the same reason — there is no signed-in caller to gate it on. Defence-in-depth therefore lives entirely in **(a)** Firestore rules (schema validation: required keys, `hasOnly` to reject extra fields, username regex + length, role enum, immutable `createdAt`, `delete: if false`) and **(b)** the function's own input check (`id` is a non-empty string). Happy to add Firebase Auth if expected — would gate both the rules (`request.auth != null`) and the callable (`invoker: 'private'` + `request.auth` check).
 - **`disabled` field added.** The brief named only `username` and `role`; `disabled` was added to support the enable/disable feature.
 - **No automated E2E.** Unit + integration tests cover service logic and component flows; a manual smoke-test checklist covers the full round-trip. Playwright/Cypress was out of scope.
 

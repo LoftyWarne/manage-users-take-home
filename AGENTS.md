@@ -96,7 +96,8 @@ allow delete: if false;
 
 - `createdAt` immutable once set.
 - `role` ∈ `['admin', 'editor', 'viewer']`.
-- `username` 1–50 chars, string.
+- `username` 2–50 chars, string, matches `^[a-zA-Z0-9_.-]+$` (mirrors the form validator).
+- Document keys restricted to `username`, `role`, `disabled`, `createdAt` (`hasOnly`) — extra fields rejected.
 - Direct delete denied; only the Cloud Function (Admin SDK) can delete.
 
 If a test fails because a rule rejects a write, the fix is in the client, not the rule.

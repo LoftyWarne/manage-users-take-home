@@ -8,12 +8,14 @@ service cloud.firestore {
 
       function isValidUsername(username) {
         return username is string
-          && username.size() >= 1
-          && username.size() <= 50;
+          && username.size() >= 2
+          && username.size() <= 50
+          && username.matches('^[a-zA-Z0-9_.-]+$');
       }
 
       function isValidUser(data) {
-        return data.keys().hasAll(['username', 'role', 'disabled', 'createdAt'])
+        return data.keys().hasOnly(['username', 'role', 'disabled', 'createdAt'])
+          && data.keys().hasAll(['username', 'role', 'disabled', 'createdAt'])
           && isValidUsername(data.username)
           && isValidRole(data.role)
           && data.disabled is bool;
