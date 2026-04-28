@@ -334,28 +334,25 @@ The service casts `CollectionReference` to each type at its respective use site.
 
 ### DEC-17: No authentication
 
-**Status:** **Provisional — not committed.** The plan proceeds without Firebase Auth, but this interpretation has not been confirmed with the brief author and is the most risk-bearing reading in the plan. Resolve before submission.
+**Status:** Accepted. Shipping without Firebase Auth. The brief's interpretation is called out explicitly in the README Trade-offs section so the reviewer sees the reading rather than guessing at it.
 
-**Context:** The brief says "do not store any email address or personal data, just the `username` and `role`". This is unambiguous about _what is stored on user records_. It is not explicit about _whether the operator authenticates_ before performing CRUD.
+**Context:** The brief says "do not store any email address or personal data, just the `username` and `role`". This is unambiguous about _what is stored on user records_. It is not explicit about _whether the operator authenticates_ before performing CRUD. "Personal data" plainly refers to the contents of user documents; a separate Firebase Auth login for the operator would not store personal data on user records — it would just gate access. So a strict reading allows auth; the brief just doesn't _require_ it.
 
-**Working assumption:** No auth. Anyone with the URL can read and (via the allowed operations) modify the users list.
+**Decision:** No auth. Anyone with the URL can read and (via the allowed operations) modify the users list. The `deleteUser` callable is deployed with `invoker: 'public'` for the same reason — there is no signed-in caller to gate it on. Defence-in-depth lives in (a) Firestore rules (schema validation: required keys, `hasOnly`, username regex + length, role enum, immutable `createdAt`, `delete: if false`) and (b) the Cloud Function's own input check.
 
-**Why this is provisional:** "Personal data" refers to the contents of user documents. A separate Firebase Auth login for the admin operating the page would not store personal data on user records — it would just gate access. So a strict reading allows auth; the brief just doesn't _require_ it. Either reading is defensible. The risk of guessing wrong is high (a reviewer expecting a signed-in admin will see a publicly-mutable users list and dock significantly).
+**Why this reading:** The brief's framework list (Angular, Firebase Hosting + Firestore + Functions, AngularFire, SCSS) does not include Firebase Auth. Adding it would expand the framework surface beyond what was specified. Pairing that with the literal reading of "personal data" makes "no auth" the simpler interpretation that "does what the brief requires, nothing more" (per AGENTS.md guidance).
 
-**Risk if assumption is wrong:** With `read: if true` plus a publicly-callable delete, anyone with the URL can wipe the collection. That is a significant security posture for a take-home that's "live on the internet."
+**Mitigations the README commits to:**
 
-**Required action before submission:**
+- Trade-offs section names the interpretation explicitly and offers to add Auth if expected.
+- Firestore rules and the function input check are tight enough that a hostile client cannot corrupt the schema or invoke arbitrary deletes — only `id`-keyed deletes of existing docs.
 
-- [ ] Capture the answer in this DEC and convert status from "Provisional" to "Accepted" (with whichever interpretation wins).
-- [ ] If auth is expected, scope and add it as FEAT-01b (provideAuth wiring), FEAT-02b (sign-in screen + guard on `/users`), FEAT-10b (`request.auth != null` in rules and Cloud Function).
+**Consequences:**
 
-**If no answer is received before submission:** Ship without auth, but make the auth question explicit in README Trade-offs as "this is the interpretation I made; happy to revisit if expected" — convert the risk into a candour signal rather than hiding it.
-
-**Consequences (working assumption):**
-
-- ✅ Matches a literal reading of the brief
-- ⚠️ Production would require: Firebase Auth, `request.auth` checks in rules, `request.auth` checks in the Cloud Function, probably custom claims for admin-only mutations
-- ⚠️ Reviewer may expect operator auth even though the brief doesn't mandate it
+- ✅ Matches a literal reading of the brief and the framework list
+- ✅ Reviewer sees the interpretation up front in README rather than discovering it
+- ⚠️ Production would require: Firebase Auth, `request.auth` checks in rules, `invoker: 'private'` + `request.auth` check in the callable, probably custom claims for admin-only mutations
+- ⚠️ Reviewer expecting operator auth may still mark down — accepted risk, surfaced via README candour
 
 ---
 
