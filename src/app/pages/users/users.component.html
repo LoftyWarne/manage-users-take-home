@@ -67,6 +67,11 @@
         </button>
       </div>
 
+      <!--
+        Both the table and the card grid below are always rendered;
+        SCSS toggles which is visible per breakpoint (DEC-20b, DEC-32).
+        Don't conditionally render one based on viewport width in TS.
+      -->
       <table
         mat-table
         matSort

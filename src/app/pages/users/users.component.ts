@@ -32,6 +32,8 @@ const SNACK_SUCCESS_MS = 3000;
 const SNACK_ERROR_MS = 5000;
 
 const DISPLAYED_COLUMNS = ['username', 'role', 'status', 'createdAt', 'actions'] as const;
+// Sentinel id for the add dialog's pending lock — real user ids are
+// Firestore-generated, so this can never collide.
 const ADD_DIALOG_KEY = '__add__';
 
 function applySearch(users: readonly User[], term: string): readonly User[] {
@@ -92,6 +94,9 @@ export class UsersComponent {
   readonly pageIndex = signal(0);
   readonly pageSize = signal(10);
 
+  // Filter chain: showDisabled → search → sort. All three derivations
+  // run client-side over the in-memory list; see DEC-24 (search) and
+  // DEC-33 (signal-bound sort, no @ViewChild).
   readonly filteredUsers = computed(() => {
     const visible = this.showDisabled() ? this.users() : this.users().filter((u) => !u.disabled);
     const searched = applySearch(visible, this.searchTerm());
@@ -113,6 +118,9 @@ export class UsersComponent {
   });
 
   constructor() {
+    // Clamp pageIndex when the filtered list shrinks (search, toggle,
+    // delete). pageIndex is read via untracked() so this effect won't
+    // re-fire from its own write.
     effect(() => {
       const maxPage = Math.max(0, Math.ceil(this.filteredUsers().length / this.pageSize()) - 1);
       if (untracked(this.pageIndex) > maxPage) {
@@ -125,6 +133,9 @@ export class UsersComponent {
     return this.pendingIds().has(id);
   }
 
+  // Per-id mutex: drops re-entrant calls (double-click, repeated
+  // toggle) and feeds isPending() so per-row buttons can disable
+  // themselves while a mutation is in flight.
   private async withPending(id: string, fn: () => Promise<void>): Promise<void> {
     if (this.pendingIds().has(id)) return;
     this.pendingIds.update((s) => new Set(s).add(id));

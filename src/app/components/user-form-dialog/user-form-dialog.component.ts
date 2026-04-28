@@ -11,6 +11,9 @@ import { ROLES, Role, User } from '../../models/user';
 import { UsersService } from '../../services/users.service';
 import { uniqueUsernameValidator } from '../../validators/unique-username.validator';
 
+// Material's default ErrorStateMatcher only surfaces errors after the
+// form is submitted. We want errors as soon as the user has interacted
+// with the field (dirty || touched) so the validator feedback is live.
 class ImmediateErrorStateMatcher implements ErrorStateMatcher {
   isErrorState(control: AbstractControl | null): boolean {
     return !!control && control.invalid && (control.dirty || control.touched);
@@ -49,6 +52,7 @@ export class UserFormDialogComponent implements OnInit {
   private readonly usersService = inject(UsersService);
 
   readonly roles = ROLES;
+  // One dialog, two modes: presence of `data.user` toggles edit. See DEC-23.
   readonly isEditMode = !!this.data?.user;
 
   readonly form = this.fb.group({
@@ -66,6 +70,9 @@ export class UserFormDialogComponent implements OnInit {
   });
 
   constructor() {
+    // Re-run the unique-username validator whenever the live users list
+    // changes, so a concurrent add/edit elsewhere updates the open
+    // dialog's error state. See DEC-35.
     effect(() => {
       this.usersService.users();
       this.form.controls.username.updateValueAndValidity({ emitEvent: false });
