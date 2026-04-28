@@ -145,7 +145,7 @@ Never commit:
 
 Co-locate specs (`x.component.ts` → `x.component.spec.ts`). Mock `Firestore` and `Functions` via `TestBed`. Form validators tested exhaustively (happy + sad). Integration test on the users page with mocked service. Rules verified manually via Firebase Console Rules Playground (no emulator harness in this scope).
 
-Coverage targets: `UsersService` 100%, validators 100%, components ≥60%, overall ≥70%. Full case list in `test-plan.md`.
+Coverage targets: `UsersService` public API 100% (protected AngularFire wrappers excluded — see `test-plan.md`), validators 100%, components ≥60%, overall ≥70%. Full case list in `test-plan.md`.
 
 ---
 
