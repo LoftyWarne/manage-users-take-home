@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "public": "dist/manage-users/browser",
+    "public": "dist/manage-users-take-home/browser",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
       {
