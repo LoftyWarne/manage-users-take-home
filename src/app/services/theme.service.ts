@@ -5,10 +5,10 @@ export type ThemePreference = 'light' | 'dark' | 'system';
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly STORAGE_KEY = 'theme-preference';
-  protected readonly mq: MediaQueryList = this.getMediaQuery();
+  protected readonly mq: MediaQueryList;
 
   readonly preference = signal<ThemePreference>(this.load());
-  protected readonly systemDark = signal(this.mq.matches);
+  protected readonly systemDark;
 
   readonly resolvedTheme = computed<'light' | 'dark'>(() => {
     const p = this.preference();
@@ -17,6 +17,9 @@ export class ThemeService {
   });
 
   constructor() {
+    this.mq = this.getMediaQuery();
+    this.systemDark = signal(this.mq.matches);
+
     effect(() => {
       const p = this.preference();
       this.applyToDocument(p);
