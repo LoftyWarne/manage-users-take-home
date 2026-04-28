@@ -48,7 +48,7 @@ html {
 
 // Dialog backdrop — translucent so underlying content is faintly visible
 .cdk-overlay-dark-backdrop {
-  background-color: rgba(0, 0, 0, 0.4);
+  background-color: $backdrop-color;
 }
 
 // Floating label background in dialogs — prevents border striking through label text
