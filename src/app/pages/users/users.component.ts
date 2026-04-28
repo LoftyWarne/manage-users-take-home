@@ -26,6 +26,7 @@ import { UsersService } from '../../services/users.service';
 import { User } from '../../models/user';
 import { UserCardComponent } from '../../components/user-card/user-card.component';
 import { toCsv } from '../../utils/csv.util';
+import { downloadBlob } from '../../utils/download.util';
 
 const SNACK_SUCCESS_MS = 3000;
 const SNACK_ERROR_MS = 5000;
@@ -214,13 +215,8 @@ export class UsersComponent {
   exportCsv(): void {
     const csv = toCsv(this.filteredUsers());
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
     const today = new Date().toISOString().slice(0, 10);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `users-${today}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(`users-${today}.csv`, blob);
   }
 
   async openAddDialog(): Promise<void> {
