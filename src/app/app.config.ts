@@ -16,12 +16,19 @@ import { ThemeService } from './services/theme.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    // Zoneless: state mutations must flow through signals/toSignal/
+    // async pipe — raw Promise/setTimeout side-effects won't render.
+    // See DEC-05.
     provideZonelessChangeDetection(),
     provideRouter(routes, withPreloading(PreloadAllModules)),
     provideAnimationsAsync(),
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideFirestore(() => getFirestore(getApp(), 'manage-users-take-home')),
     provideFunctions(() => getFunctions()),
+    // Eagerly instantiate ThemeService so its constructor's
+    // matchMedia listener and effect() are wired up before first
+    // paint. Without this, no consumer would inject the service
+    // until the theme toggle component renders.
     provideEnvironmentInitializer(() => {
       inject(ThemeService);
     }),

@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!--
+      Theme bootstrap. Runs synchronously before Angular bootstraps so
+      the correct `data-theme` is set on first paint — without this
+      the page flashes light then resolves to dark. Mirrors the logic
+      in ThemeService; both must stay in sync. See DEC-31.
+    -->
     <script>
       (function () {
         try {
