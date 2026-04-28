@@ -137,13 +137,7 @@
         ></tr>
         <tr class="mat-row" *matNoDataRow>
           <td class="mat-cell" [attr.colspan]="displayedColumns.length">
-            @if (users().length === 0) {
-              No users yet. Click 'Add User' to get started.
-            } @else if (searchTerm()) {
-              No users match '{{ searchTerm() }}'
-            } @else {
-              No enabled users.
-            }
+            {{ emptyMessage() }}
           </td>
         </tr>
       </table>
@@ -191,13 +185,7 @@
             </mat-card-content>
           </mat-card>
         } @empty {
-          @if (users().length === 0) {
-            <p class="users-page__empty">No users yet. Click 'Add User' to get started.</p>
-          } @else if (searchTerm()) {
-            <p class="users-page__empty">No users match '{{ searchTerm() }}'</p>
-          } @else {
-            <p class="users-page__empty">No enabled users.</p>
-          }
+          <p class="users-page__empty">{{ emptyMessage() }}</p>
         }
       </div>
 

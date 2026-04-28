@@ -95,6 +95,13 @@ export class UsersComponent {
 
   readonly displayedColumns = ['username', 'role', 'status', 'createdAt', 'actions'];
 
+  readonly emptyMessage = computed(() => {
+    if (this.users().length === 0) return "No users yet. Click 'Add User' to get started.";
+    const term = this.searchTerm();
+    if (term) return `No users match '${term}'`;
+    return 'No enabled users.';
+  });
+
   constructor() {
     effect(() => {
       const maxPage = Math.max(0, Math.ceil(this.filteredUsers().length / this.pageSize()) - 1);
