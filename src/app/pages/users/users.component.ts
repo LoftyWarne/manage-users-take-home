@@ -32,6 +32,7 @@ const SNACK_SUCCESS_MS = 3000;
 const SNACK_ERROR_MS = 5000;
 
 const DISPLAYED_COLUMNS = ['username', 'role', 'status', 'createdAt', 'actions'] as const;
+const ADD_DIALOG_KEY = '__add__';
 
 function applySearch(users: readonly User[], term: string): readonly User[] {
   const needle = term.trim().toLowerCase();
@@ -219,15 +220,17 @@ export class UsersComponent {
     downloadBlob(`users-${today}.csv`, blob);
   }
 
-  async openAddDialog(): Promise<void> {
-    const ref = this.dialog.open(UserFormDialogComponent);
-    const result = (await firstValueFrom(ref.afterClosed())) as UserFormDialogResult | undefined;
-    if (!result) return;
-    try {
-      await this.usersService.addUser(result.username, result.role);
-      this.snackBar.open('User added', 'Close', { duration: SNACK_SUCCESS_MS });
-    } catch {
-      this.snackBar.open('Failed to add user', 'Close', { duration: SNACK_ERROR_MS });
-    }
+  openAddDialog(): Promise<void> {
+    return this.withPending(ADD_DIALOG_KEY, async () => {
+      const ref = this.dialog.open(UserFormDialogComponent);
+      const result = (await firstValueFrom(ref.afterClosed())) as UserFormDialogResult | undefined;
+      if (!result) return;
+      try {
+        await this.usersService.addUser(result.username, result.role);
+        this.snackBar.open('User added', 'Close', { duration: SNACK_SUCCESS_MS });
+      } catch {
+        this.snackBar.open('Failed to add user', 'Close', { duration: SNACK_ERROR_MS });
+      }
+    });
   }
 }
