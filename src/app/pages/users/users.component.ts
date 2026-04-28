@@ -27,6 +27,9 @@ import { UsersService } from '../../services/users.service';
 import { User } from '../../models/user';
 import { toCsv } from '../../utils/csv.util';
 
+const SNACK_SUCCESS_MS = 3000;
+const SNACK_ERROR_MS = 5000;
+
 @Component({
   selector: 'app-users',
   standalone: true,
@@ -129,10 +132,10 @@ export class UsersComponent {
     try {
       await this.usersService.setDisabled(user.id, !event.checked);
       this.snackBar.open(event.checked ? 'User enabled' : 'User disabled', 'Close', {
-        duration: 3000,
+        duration: SNACK_SUCCESS_MS,
       });
     } catch {
-      this.snackBar.open('Failed to update user', 'Close', { duration: 5000 });
+      this.snackBar.open('Failed to update user', 'Close', { duration: SNACK_ERROR_MS });
     }
   }
 
@@ -144,9 +147,9 @@ export class UsersComponent {
     if (!result) return;
     try {
       await this.usersService.updateUser(user.id, result);
-      this.snackBar.open('User updated', 'Close', { duration: 3000 });
+      this.snackBar.open('User updated', 'Close', { duration: SNACK_SUCCESS_MS });
     } catch {
-      this.snackBar.open('Failed to update user', 'Close', { duration: 5000 });
+      this.snackBar.open('Failed to update user', 'Close', { duration: SNACK_ERROR_MS });
     }
   }
 
@@ -163,9 +166,9 @@ export class UsersComponent {
     if (!confirmed) return;
     try {
       await this.usersService.deleteUser(user.id);
-      this.snackBar.open('User deleted', 'Close', { duration: 3000 });
+      this.snackBar.open('User deleted', 'Close', { duration: SNACK_SUCCESS_MS });
     } catch {
-      this.snackBar.open('Failed to delete user', 'Close', { duration: 5000 });
+      this.snackBar.open('Failed to delete user', 'Close', { duration: SNACK_ERROR_MS });
     }
   }
 
@@ -187,9 +190,9 @@ export class UsersComponent {
     if (!result) return;
     try {
       await this.usersService.addUser(result.username, result.role);
-      this.snackBar.open('User added', 'Close', { duration: 3000 });
+      this.snackBar.open('User added', 'Close', { duration: SNACK_SUCCESS_MS });
     } catch {
-      this.snackBar.open('Failed to add user', 'Close', { duration: 5000 });
+      this.snackBar.open('Failed to add user', 'Close', { duration: SNACK_ERROR_MS });
     }
   }
 }
