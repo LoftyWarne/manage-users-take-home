@@ -73,12 +73,14 @@ tr.mat-mdc-row {
 }
 
 // Action icon hover colours
-.users-page__edit-btn:hover mat-icon {
+.users-page__edit-btn:hover mat-icon,
+.user-card__edit-btn:hover mat-icon {
   color: var(--mat-sys-primary);
   transition: color 0.2s ease-in-out;
 }
 
-.users-page__delete-btn:hover mat-icon {
+.users-page__delete-btn:hover mat-icon,
+.user-card__delete-btn:hover mat-icon {
   color: var(--mat-sys-error);
   transition: color 0.2s ease-in-out;
 }
