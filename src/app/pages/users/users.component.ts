@@ -32,6 +32,27 @@ const SNACK_ERROR_MS = 5000;
 
 const DISPLAYED_COLUMNS = ['username', 'role', 'status', 'createdAt', 'actions'] as const;
 
+function applySearch(users: readonly User[], term: string): readonly User[] {
+  const needle = term.trim().toLowerCase();
+  if (!needle) return users;
+  return users.filter(
+    (u) => u.username.toLowerCase().includes(needle) || u.role.toLowerCase().includes(needle),
+  );
+}
+
+function applySort(users: readonly User[], sort: Sort): readonly User[] {
+  const { active, direction } = sort;
+  if (!active || !direction) return users;
+  const dir = direction === 'asc' ? 1 : -1;
+  return [...users].sort((a, b) => {
+    let cmp = 0;
+    if (active === 'username') cmp = a.username.localeCompare(b.username);
+    else if (active === 'role') cmp = a.role.localeCompare(b.role);
+    else if (active === 'createdAt') cmp = a.createdAt.toMillis() - b.createdAt.toMillis();
+    return cmp * dir;
+  });
+}
+
 @Component({
   selector: 'app-users',
   standalone: true,
@@ -70,26 +91,9 @@ export class UsersComponent {
   readonly pageSize = signal(10);
 
   readonly filteredUsers = computed(() => {
-    const term = this.searchTerm().trim().toLowerCase();
-    const { active, direction } = this.sortState();
-
-    let result = this.showDisabled() ? this.users() : this.users().filter((u) => !u.disabled);
-
-    if (term) {
-      result = result.filter(
-        (u) => u.username.toLowerCase().includes(term) || u.role.toLowerCase().includes(term),
-      );
-    }
-
-    if (!active || !direction) return result;
-
-    return [...result].sort((a, b) => {
-      let cmp = 0;
-      if (active === 'username') cmp = a.username.localeCompare(b.username);
-      else if (active === 'role') cmp = a.role.localeCompare(b.role);
-      else if (active === 'createdAt') cmp = a.createdAt.toMillis() - b.createdAt.toMillis();
-      return direction === 'asc' ? cmp : -cmp;
-    });
+    const visible = this.showDisabled() ? this.users() : this.users().filter((u) => !u.disabled);
+    const searched = applySearch(visible, this.searchTerm());
+    return applySort(searched, this.sortState());
   });
 
   readonly paginatedUsers = computed(() => {
