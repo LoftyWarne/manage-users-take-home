@@ -23,4 +23,13 @@ describe('App', () => {
     expect(toolbar).toBeTruthy();
     expect(toolbar?.textContent).toContain('Manage Users');
   });
+
+  it('RESP-04: theme toggle is present in the app toolbar', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const toggle = (fixture.nativeElement as HTMLElement).querySelector(
+      'mat-toolbar app-theme-toggle',
+    );
+    expect(toggle).toBeTruthy();
+  });
 });

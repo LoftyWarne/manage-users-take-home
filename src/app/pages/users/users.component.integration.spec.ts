@@ -216,16 +216,6 @@ describe('UsersComponent Integration', () => {
     expect(config['maxWidth']).toBeUndefined();
   });
 
-  it('RESP-04: theme toggle is present in the app toolbar', async () => {
-    setup([]);
-    // The theme toggle lives in app.html, not the users component — verify
-    // by checking the component tree does not erroneously hide it.
-    // At the component level: confirm the users page does not render a theme toggle
-    // itself (that belongs to the toolbar), so there is no duplicate.
-    const togglesInPage = fixture.nativeElement.querySelectorAll('app-theme-toggle');
-    expect(togglesInPage.length).toBe(0);
-  });
-
   it('INT-12: Export button is disabled when the filtered list is empty', () => {
     setup([]);
     const btn: HTMLButtonElement = fixture.nativeElement.querySelector(
