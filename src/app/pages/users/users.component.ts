@@ -30,6 +30,8 @@ import { toCsv } from '../../utils/csv.util';
 const SNACK_SUCCESS_MS = 3000;
 const SNACK_ERROR_MS = 5000;
 
+const DISPLAYED_COLUMNS = ['username', 'role', 'status', 'createdAt', 'actions'] as const;
+
 @Component({
   selector: 'app-users',
   standalone: true,
@@ -93,7 +95,7 @@ export class UsersComponent {
     return this.filteredUsers().slice(start, start + this.pageSize());
   });
 
-  readonly displayedColumns = ['username', 'role', 'status', 'createdAt', 'actions'];
+  readonly displayedColumns = DISPLAYED_COLUMNS;
 
   readonly emptyMessage = computed(() => {
     if (this.users().length === 0) return "No users yet. Click 'Add User' to get started.";
