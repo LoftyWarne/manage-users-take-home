@@ -61,6 +61,8 @@ export class UsersComponent {
   readonly loading = this.usersService.loading;
   readonly error = this.usersService.error;
 
+  private readonly pendingIds = signal<ReadonlySet<string>>(new Set());
+
   readonly searchTerm = signal('');
   readonly sortState = signal<Sort>({ active: '', direction: '' });
   readonly showDisabled = signal(true);
@@ -113,6 +115,24 @@ export class UsersComponent {
     });
   }
 
+  isPending(id: string): boolean {
+    return this.pendingIds().has(id);
+  }
+
+  private async withPending(id: string, fn: () => Promise<void>): Promise<void> {
+    if (this.pendingIds().has(id)) return;
+    this.pendingIds.update((s) => new Set(s).add(id));
+    try {
+      await fn();
+    } finally {
+      this.pendingIds.update((s) => {
+        const next = new Set(s);
+        next.delete(id);
+        return next;
+      });
+    }
+  }
+
   retryLoad(): void {
     this.usersService.refresh();
   }
@@ -137,48 +157,54 @@ export class UsersComponent {
     this.pageSize.set(event.pageSize);
   }
 
-  async onToggleDisabled(user: User, event: MatSlideToggleChange): Promise<void> {
-    try {
-      await this.usersService.setDisabled(user.id, !event.checked);
-      this.snackBar.open(event.checked ? 'User enabled' : 'User disabled', 'Close', {
-        duration: SNACK_SUCCESS_MS,
+  onToggleDisabled(user: User, event: MatSlideToggleChange): Promise<void> {
+    return this.withPending(user.id, async () => {
+      try {
+        await this.usersService.setDisabled(user.id, !event.checked);
+        this.snackBar.open(event.checked ? 'User enabled' : 'User disabled', 'Close', {
+          duration: SNACK_SUCCESS_MS,
+        });
+      } catch {
+        this.snackBar.open('Failed to update user', 'Close', { duration: SNACK_ERROR_MS });
+      }
+    });
+  }
+
+  openEditDialog(user: User): Promise<void> {
+    return this.withPending(user.id, async () => {
+      const ref = this.dialog.open(UserFormDialogComponent, {
+        data: { user } satisfies UserFormDialogData,
       });
-    } catch {
-      this.snackBar.open('Failed to update user', 'Close', { duration: SNACK_ERROR_MS });
-    }
+      const result = (await firstValueFrom(ref.afterClosed())) as UserFormDialogResult | undefined;
+      if (!result) return;
+      try {
+        await this.usersService.updateUser(user.id, result);
+        this.snackBar.open('User updated', 'Close', { duration: SNACK_SUCCESS_MS });
+      } catch {
+        this.snackBar.open('Failed to update user', 'Close', { duration: SNACK_ERROR_MS });
+      }
+    });
   }
 
-  async openEditDialog(user: User): Promise<void> {
-    const ref = this.dialog.open(UserFormDialogComponent, {
-      data: { user } satisfies UserFormDialogData,
+  onDelete(user: User): Promise<void> {
+    return this.withPending(user.id, async () => {
+      const ref = this.dialog.open(ConfirmDialogComponent, {
+        data: {
+          title: 'Delete user?',
+          message: `This will permanently delete ${user.username}. This cannot be undone.`,
+          confirmText: 'Delete',
+          confirmColor: 'warn',
+        } satisfies ConfirmDialogData,
+      });
+      const confirmed = await firstValueFrom(ref.afterClosed());
+      if (!confirmed) return;
+      try {
+        await this.usersService.deleteUser(user.id);
+        this.snackBar.open('User deleted', 'Close', { duration: SNACK_SUCCESS_MS });
+      } catch {
+        this.snackBar.open('Failed to delete user', 'Close', { duration: SNACK_ERROR_MS });
+      }
     });
-    const result = (await firstValueFrom(ref.afterClosed())) as UserFormDialogResult | undefined;
-    if (!result) return;
-    try {
-      await this.usersService.updateUser(user.id, result);
-      this.snackBar.open('User updated', 'Close', { duration: SNACK_SUCCESS_MS });
-    } catch {
-      this.snackBar.open('Failed to update user', 'Close', { duration: SNACK_ERROR_MS });
-    }
-  }
-
-  async onDelete(user: User): Promise<void> {
-    const ref = this.dialog.open(ConfirmDialogComponent, {
-      data: {
-        title: 'Delete user?',
-        message: `This will permanently delete ${user.username}. This cannot be undone.`,
-        confirmText: 'Delete',
-        confirmColor: 'warn',
-      } satisfies ConfirmDialogData,
-    });
-    const confirmed = await firstValueFrom(ref.afterClosed());
-    if (!confirmed) return;
-    try {
-      await this.usersService.deleteUser(user.id);
-      this.snackBar.open('User deleted', 'Close', { duration: SNACK_SUCCESS_MS });
-    } catch {
-      this.snackBar.open('Failed to delete user', 'Close', { duration: SNACK_ERROR_MS });
-    }
   }
 
   exportCsv(): void {
