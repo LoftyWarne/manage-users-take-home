@@ -1,4 +1,9 @@
-import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core';
+import {
+  ApplicationConfig,
+  inject,
+  provideEnvironmentInitializer,
+  provideZonelessChangeDetection,
+} from '@angular/core';
 import { provideRouter, withPreloading, PreloadAllModules } from '@angular/router';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { getApp, initializeApp, provideFirebaseApp } from '@angular/fire/app';
@@ -7,6 +12,7 @@ import { getFunctions, provideFunctions } from '@angular/fire/functions';
 
 import { routes } from './app.routes';
 import { environment } from '../environments/environment';
+import { ThemeService } from './services/theme.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -16,5 +22,8 @@ export const appConfig: ApplicationConfig = {
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideFirestore(() => getFirestore(getApp(), 'manage-users-take-home')),
     provideFunctions(() => getFunctions()),
+    provideEnvironmentInitializer(() => {
+      inject(ThemeService);
+    }),
   ],
 };
