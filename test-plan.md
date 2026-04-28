@@ -207,6 +207,16 @@ describe('UsersService', () => {
 | SEARCH-07 | Filter re-runs when `users()` changes            | Reactivity        |
 | SEARCH-08 | Filter re-runs when `searchTerm()` changes       | Reactivity        |
 
+### 3.4a User card (mobile layout)
+
+**File:** `src/app/components/user-card/user-card.component.spec.ts`
+
+| #       | Description                                                          | Covers        |
+| ------- | -------------------------------------------------------------------- | ------------- |
+| CARD-01 | `onEdit()` emits the current `user` via the `edit` output            | Edit wiring   |
+| CARD-02 | `onDelete()` emits the current `user` via the `remove` output        | Delete wiring |
+| CARD-03 | `onToggle()` emits `{ user, event }` via the `toggleDisabled` output | Toggle wiring |
+
 ### 3.4 Confirm dialog
 
 **File:** `src/app/components/confirm-dialog/confirm-dialog.component.spec.ts`
@@ -240,6 +250,14 @@ describe('UsersService', () => {
 | CSV-10 | Rows are joined with CRLF (`\\r\\n`), not LF                            | RFC 4180 line ending |
 
 These tests are pure-function and run in milliseconds — no `TestBed` needed.
+
+**File:** `src/app/utils/download.util.spec.ts`
+
+| #     | Description                                                                                       | Covers                  |
+| ----- | ------------------------------------------------------------------------------------------------- | ----------------------- |
+| DL-01 | `downloadBlob()` creates an `<a>`, sets `href`/`download`, clicks it, then revokes the object URL | Browser-download wiring |
+
+`URL.createObjectURL`, `URL.revokeObjectURL`, `document.createElement`, and the anchor's `click()` are spied so the test asserts the wiring without triggering an actual browser download.
 
 ### 3.6 Theme service (FEAT-08b)
 
