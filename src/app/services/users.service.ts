@@ -23,23 +23,32 @@ export class UsersService {
   private readonly firestore = inject(Firestore);
   private readonly functions = inject(Functions);
 
+  // The protected wrappers below are test seams: subclasses in specs override
+  // them so we don't have to spy on AngularFire module functions (incompatible
+  // with Karma + ESBuild). They're thin pass-throughs, so excluded from coverage.
+
+  /* istanbul ignore next */
   protected queryUsers(): Observable<User[]> {
     const q = query(collection(this.firestore, 'users'), orderBy('createdAt', 'desc'));
     return collectionData(q, { idField: 'id' }) as Observable<User[]>;
   }
 
+  /* istanbul ignore next */
   protected callAddDoc(data: UserWrite): Promise<DocumentReference<DocumentData, DocumentData>> {
     return addDoc(collection(this.firestore, 'users'), data);
   }
 
+  /* istanbul ignore next */
   protected callUpdateDoc(id: string, data: { username?: string; role?: Role }): Promise<void> {
     return updateDoc(doc(this.firestore, 'users', id), data);
   }
 
+  /* istanbul ignore next */
   protected callSetDisabled(id: string, disabled: boolean): Promise<void> {
     return updateDoc(doc(this.firestore, 'users', id), { disabled });
   }
 
+  /* istanbul ignore next */
   protected callDeleteUser(id: string): Promise<unknown> {
     return httpsCallable<{ id: string }, { ok: boolean }>(this.functions, 'deleteUser')({ id });
   }
