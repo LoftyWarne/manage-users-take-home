@@ -59,6 +59,9 @@ export class UsersService {
   private readonly _error = signal(false);
   readonly error = this._error.asReadonly();
 
+  // Resubscribe trigger. collectionData's stream terminates after the
+  // catchError below, so retryLoad() pushes here to tear down and
+  // re-establish the live listener.
   private readonly refresh$ = new Subject<void>();
 
   readonly users = toSignal(
@@ -85,6 +88,7 @@ export class UsersService {
     this.refresh$.next();
   }
 
+  /** Patches username and/or role. Trims username before write. */
   async updateUser(id: string, changes: Partial<Pick<User, 'username' | 'role'>>): Promise<void> {
     const data: { username?: string; role?: Role } = {};
     if (changes.username !== undefined) data.username = changes.username.trim();
@@ -96,10 +100,16 @@ export class UsersService {
     await this.callSetDisabled(id, disabled);
   }
 
+  /**
+   * Deletes via the deleteUser Cloud Function. Firestore rules deny
+   * client deletes; the function uses the Admin SDK to bypass them.
+   * See DEC-14, DEC-18.
+   */
   async deleteUser(id: string): Promise<void> {
     await this.callDeleteUser(id);
   }
 
+  /** Creates a user with serverTimestamp() createdAt and disabled=false. Trims username. */
   async addUser(username: string, role: Role): Promise<void> {
     const data: UserWrite = {
       username: username.trim(),
