@@ -102,7 +102,7 @@ export class UsersComponent {
   }
 
   retryLoad(): void {
-    window.location.reload();
+    this.usersService.refresh();
   }
 
   onSearchInput(event: Event): void {

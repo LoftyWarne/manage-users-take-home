@@ -14,8 +14,8 @@ import {
   updateDoc,
 } from '@angular/fire/firestore';
 import { Functions, httpsCallable } from '@angular/fire/functions';
-import { Observable, of } from 'rxjs';
-import { catchError, tap } from 'rxjs/operators';
+import { Observable, Subject, of } from 'rxjs';
+import { catchError, startWith, switchMap, tap } from 'rxjs/operators';
 import { Role, User, UserWrite } from '../models/user';
 
 @Injectable({ providedIn: 'root' })
@@ -50,18 +50,31 @@ export class UsersService {
   private readonly _error = signal(false);
   readonly error = this._error.asReadonly();
 
+  private readonly refresh$ = new Subject<void>();
+
   readonly users = toSignal(
-    this.queryUsers().pipe(
-      tap(() => this._loading.set(false)),
-      catchError((err) => {
-        this._loading.set(false);
-        this._error.set(true);
-        console.error('[UsersService] Firestore error:', err);
-        return of([] as User[]);
+    this.refresh$.pipe(
+      startWith(undefined as void),
+      switchMap(() => {
+        this._loading.set(true);
+        this._error.set(false);
+        return this.queryUsers().pipe(
+          tap(() => this._loading.set(false)),
+          catchError((err) => {
+            this._loading.set(false);
+            this._error.set(true);
+            console.error('[UsersService] Firestore error:', err);
+            return of([] as User[]);
+          }),
+        );
       }),
     ),
     { initialValue: [] as User[] },
   );
+
+  refresh(): void {
+    this.refresh$.next();
+  }
 
   async updateUser(id: string, changes: Partial<Pick<User, 'username' | 'role'>>): Promise<void> {
     const data: { username?: string; role?: Role } = {};
