@@ -13,6 +13,8 @@
         <mat-error>Maximum 50 characters</mat-error>
       } @else if (form.controls.username.hasError('pattern')) {
         <mat-error>Only letters, numbers, underscores, dots, and hyphens allowed</mat-error>
+      } @else if (form.controls.username.hasError('unique')) {
+        <mat-error>Username already exists</mat-error>
       }
     </mat-form-field>
 

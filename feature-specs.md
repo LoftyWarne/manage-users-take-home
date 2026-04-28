@@ -1277,6 +1277,95 @@ constructor() {
 
 ---
 
+## FEAT-9e: Additional Functionality — Unique username validation
+
+**Goal:** The Add and Edit dialogs reject a username (case-insensitive, trimmed) that already exists in `UsersService.users()`, so the list stays deduped by construction.
+
+**Depends on:** FEAT-03 (Add dialog), FEAT-05 (Edit reuses the dialog).
+**Enables:** Nothing blocked — UX/data-quality polish.
+
+**Prerequisites:** FEAT-03 and FEAT-05 working; the live `users` signal in `UsersService` is in place (FEAT-02).
+
+**Files touched:**
+
+- `src/app/validators/unique-username.validator.ts` (new) — pure factory `(getUsers, currentId?) => ValidatorFn`
+- `src/app/validators/unique-username.validator.spec.ts` (new) — six unit cases (empty, unique, exact-case collision, case+whitespace collision, edit-mode self-allow, edit-mode other collision)
+- `src/app/components/user-form-dialog/user-form-dialog.component.ts` — inject `UsersService`, attach validator, add an `effect` that calls `updateValueAndValidity` when `users()` emits
+- `src/app/components/user-form-dialog/user-form-dialog.component.html` — `@else if (form.controls.username.hasError('unique'))` branch with "Username already exists"
+- `src/app/components/user-form-dialog/user-form-dialog.component.spec.ts` — provide a mocked `UsersService` (with a `signal<User[]>`); add FORM-13 (Add: existing name flagged), FORM-14 (Edit: keep own name OK), FORM-15 (Edit: rename to other existing flagged), FORM-16 (revalidates on signal change)
+- `AGENTS.md`, `design-decisions.md` (DEC-35), `test-plan.md` — see below
+
+**Acceptance criteria:**
+
+- [ ] In Add mode, typing the username of an existing user (any case, any surrounding whitespace) shows "Username already exists" and disables the _Add_ button
+- [ ] In Edit mode, the dialog opens valid even though the user's own name "matches" — saving without changing the name works
+- [ ] In Edit mode, renaming to another existing user's name shows the same error and disables _Save_
+- [ ] When a concurrent change adds a colliding user while a dialog is open, the open form re-runs validation and surfaces the error
+- [ ] Existing username validators (required / minLength / maxLength / pattern) still run; the new error is only shown after the others pass
+- [ ] All previous tests still pass; the new validator spec and the four new FORM-\* cases pass
+
+**Implementation notes:**
+
+```ts
+// validator
+export function uniqueUsernameValidator(
+  getUsers: () => readonly Pick<User, 'id' | 'username'>[],
+  currentId?: string,
+): ValidatorFn {
+  return (control) => {
+    const raw = control.value;
+    if (typeof raw !== 'string') return null;
+    const needle = raw.trim().toLowerCase();
+    if (!needle) return null;                          // let `required` own the empty case
+    const collision = getUsers().some(
+      (u) => u.id !== currentId && u.username.trim().toLowerCase() === needle,
+    );
+    return collision ? { unique: true } : null;
+  };
+}
+
+// dialog wiring
+constructor() {
+  effect(() => {
+    this.usersService.users();                         // subscribe
+    this.form.controls.username.updateValueAndValidity({ emitEvent: false });
+  });
+}
+```
+
+- The validator runs synchronously off an in-memory signal; no extra Firestore reads.
+- Edit-mode self-allow uses the user's id, not the username, so the user can change case (`alice` → `Alice`) without tripping the rule.
+- The validator is registered alongside the existing four — order doesn't matter, the form aggregates errors.
+
+**Manual test:**
+
+1. `ng serve` → confirm at least one user exists (e.g. `alice`)
+2. Click _Add User_, type `ALICE` → "Username already exists", _Add_ disabled
+3. Append `2` → error clears, _Add_ enables
+4. Cancel; click _Edit_ on `alice` → form valid, change role only → _Save_ succeeds
+5. _Edit_ `alice` again → rename to another existing user → error shows, _Save_ disabled
+6. _Edit_ `alice` → change to `  alice  ` (surrounding whitespace, same name) → no error
+7. Open _Add_ dialog in tab A; in tab B add `charlie`; tab A's dialog now flags `charlie` immediately
+
+**Gotchas:**
+
+- The validator must return `null` for empty values, otherwise an empty form would show "already exists" before the user has typed anything.
+- Without the `effect` re-running `updateValueAndValidity`, a concurrent add elsewhere would not update the open dialog's error state.
+- Don't conflate `required` and `unique` in the template — the existing `@if/@else if` cascade already gates them in the right order.
+
+**Definition of done:**
+
+- [ ] Validator + spec added
+- [ ] Dialog wired (validator + revalidation effect)
+- [ ] Template error branch added
+- [ ] Spec providers updated to mock `UsersService`; FORM-13..16 added
+- [ ] AGENTS.md (Forms section + Common traps), design-decisions.md (DEC-35), test-plan.md (§3.2 Uniqueness subsection) updated
+- [ ] All tests + lint pass
+
+**Commit:** `feat: reject duplicate usernames in add/edit dialog`
+
+---
+
 ## FEAT-10: Deploy rules + Cloud Function to production
 
 **Goal:** Firestore security rules and the `deleteUser` function are live in the real Firebase project.

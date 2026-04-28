@@ -1,12 +1,21 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, effect, inject } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ErrorStateMatcher } from '@angular/material/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ROLES, Role, User } from '../../models/user';
+import { UsersService } from '../../services/users.service';
+import { uniqueUsernameValidator } from '../../validators/unique-username.validator';
+
+class ImmediateErrorStateMatcher implements ErrorStateMatcher {
+  isErrorState(control: AbstractControl | null): boolean {
+    return !!control && control.invalid && (control.dirty || control.touched);
+  }
+}
 
 export interface UserFormDialogData {
   user?: User;
@@ -31,11 +40,13 @@ export interface UserFormDialogResult {
   ],
   templateUrl: './user-form-dialog.component.html',
   styleUrl: './user-form-dialog.component.scss',
+  providers: [{ provide: ErrorStateMatcher, useClass: ImmediateErrorStateMatcher }],
 })
 export class UserFormDialogComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly dialogRef = inject(MatDialogRef<UserFormDialogComponent>);
   private readonly data = inject<UserFormDialogData>(MAT_DIALOG_DATA, { optional: true });
+  private readonly usersService = inject(UsersService);
 
   readonly roles = ROLES;
   readonly isEditMode = !!this.data?.user;
@@ -48,10 +59,18 @@ export class UserFormDialogComponent implements OnInit {
         Validators.minLength(2),
         Validators.maxLength(50),
         Validators.pattern(/^[a-zA-Z0-9_.-]+$/),
+        uniqueUsernameValidator(() => this.usersService.users(), this.data?.user?.id),
       ],
     ],
     role: ['viewer' as Role, Validators.required],
   });
+
+  constructor() {
+    effect(() => {
+      this.usersService.users();
+      this.form.controls.username.updateValueAndValidity({ emitEvent: false });
+    });
+  }
 
   ngOnInit(): void {
     if (this.data?.user) {

@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZonelessChangeDetection } from '@angular/core';
+import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Timestamp } from '@angular/fire/firestore';
 import { UserFormDialogComponent } from './user-form-dialog.component';
 import { User } from '../../models/user';
+import { UsersService } from '../../services/users.service';
 
 const makeUser = (id: string, username: string): User => ({
   id,
@@ -18,9 +19,11 @@ describe('UserFormDialogComponent', () => {
   let fixture: ComponentFixture<UserFormDialogComponent>;
   let component: UserFormDialogComponent;
   let dialogRefSpy: jasmine.SpyObj<MatDialogRef<UserFormDialogComponent>>;
+  let usersSignal: ReturnType<typeof signal<User[]>>;
 
-  function setup(dialogData: { user?: User } | null = null): void {
+  function setup(dialogData: { user?: User } | null = null, existingUsers: User[] = []): void {
     dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
+    usersSignal = signal<User[]>(existingUsers);
 
     TestBed.configureTestingModule({
       imports: [UserFormDialogComponent],
@@ -29,6 +32,7 @@ describe('UserFormDialogComponent', () => {
         provideNoopAnimations(),
         { provide: MatDialogRef, useValue: dialogRefSpy },
         { provide: MAT_DIALOG_DATA, useValue: dialogData },
+        { provide: UsersService, useValue: { users: usersSignal } },
       ],
     });
 
@@ -121,5 +125,36 @@ describe('UserFormDialogComponent', () => {
     component.form.controls.role.setValue('admin');
     component.submit();
     expect(dialogRefSpy.close).toHaveBeenCalledWith({ username: 'alice', role: 'admin' });
+  });
+
+  it('FORM-13: in add mode, typing an existing username (any case) flags unique error', () => {
+    setup(null, [makeUser('1', 'alice')]);
+    component.form.controls.username.setValue('ALICE');
+    expect(component.form.controls.username.hasError('unique')).toBeTrue();
+    expect(component.form.invalid).toBeTrue();
+  });
+
+  it('FORM-14: in edit mode, keeping the same username does not trigger unique error', () => {
+    const user = makeUser('1', 'alice');
+    setup({ user }, [user]);
+    expect(component.form.controls.username.hasError('unique')).toBeFalse();
+    expect(component.form.valid).toBeTrue();
+  });
+
+  it('FORM-15: in edit mode, renaming to another existing username flags unique error', () => {
+    const alice = makeUser('1', 'alice');
+    const bob = makeUser('2', 'bob');
+    setup({ user: alice }, [alice, bob]);
+    component.form.controls.username.setValue('bob');
+    expect(component.form.controls.username.hasError('unique')).toBeTrue();
+  });
+
+  it('FORM-16: revalidates when the users signal updates', async () => {
+    setup(null, []);
+    component.form.controls.username.setValue('alice');
+    expect(component.form.controls.username.hasError('unique')).toBeFalse();
+    usersSignal.set([makeUser('1', 'alice')]);
+    await fixture.whenStable();
+    expect(component.form.controls.username.hasError('unique')).toBeTrue();
   });
 });

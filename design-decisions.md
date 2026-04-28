@@ -728,3 +728,27 @@ See `test-plan.md` for full test strategy.
 - ✅ Toggle composes correctly with search and sort (all three filters chain)
 - ✅ CSV export respects the toggle (calls `toCsv(filteredUsers())`)
 - ⚠️ State resets on page reload — deliberate; see decision above
+
+---
+
+### DEC-35: Username uniqueness enforced client-side only (FEAT-10)
+
+**Status:** Accepted.
+
+**Context:** Firestore generates auto-IDs for user documents and the Firestore rules don't enforce a uniqueness constraint on the `username` field. Without a check, two users could end up with the same `username` — confusing in the table, search results, and CSV export.
+
+**Decision:** Add a synchronous Angular validator (`uniqueUsernameValidator`) on the `username` form control in `UserFormDialogComponent`. The validator reads `UsersService.users()` (the live signal already in memory) and rejects a value that case-insensitively matches an existing username, after `trim().toLowerCase()`. In edit mode it skips the current user's own id, so renaming yourself to your own name is allowed. An `effect` re-runs `updateValueAndValidity` whenever `users()` emits, so a concurrent add elsewhere updates the open dialog's error state.
+
+**Alternatives considered:**
+
+- Firestore rule with a `/usernames/{name}` lookup doc — rejected; rules can't query collections, so the only viable rule-level approach is a parallel single-doc collection keyed by username, plus a multi-doc transaction on every add/edit/delete. Disproportionate to the brief.
+- Cloud Function gate (`onCall` for `addUser`/`updateUser`) — rejected; would close the race window but requires moving two more mutation paths off the client SDK and into Functions, doubling deploy surface.
+- Async validator that hits Firestore — rejected; the data is already loaded into the `users()` signal, so a network round-trip per keystroke would be pure waste.
+
+**Consequences:**
+
+- ✅ Zero new network calls; instant feedback
+- ✅ Validator is a pure function (`getUsers`, `currentId`) — fully unit-testable in isolation
+- ✅ Re-validates reactively when the underlying signal updates
+- ❌ Theoretical race: two admins each open the Add dialog with the same fresh list, both type `alice`, both submit — both succeed. Acceptable for a single-tenant admin tool; closing it would require DEC-35 alt 2 or alt 3.
+- ❌ A direct write outside the app (Firebase Console, a script) can still create duplicates — out of scope.

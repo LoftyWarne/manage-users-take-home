@@ -21,7 +21,7 @@ Open http://localhost:4200. Connects to the production Firestore instance.
 ## Features
 
 - **Live list** — real-time Firestore listener; newest users first
-- **Add / Edit** — shared reactive form dialog; username validated (2–50 chars, `[a-zA-Z0-9_.-]`)
+- **Add / Edit** — shared reactive form dialog; username validated (2–50 chars, `[a-zA-Z0-9_.-]`, case-insensitive uniqueness against the live list)
 - **Enable / Disable** — slide toggle; disabled rows visually greyed
 - **Filter disabled** — header toggle hides/shows disabled accounts; composes with search and sort
 - **Delete** — routed through a Cloud Function; direct client delete blocked by Firestore rules

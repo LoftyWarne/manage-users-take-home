@@ -174,6 +174,21 @@ describe('UsersService', () => {
 | FORM-10 | Dialog title adapts to add/edit mode                            | Mode handling                 |
 | FORM-11 | Cancel closes dialog with no result                             | Cancel behaviour              |
 | FORM-12 | Submit closes dialog with form values                           | Submit behaviour              |
+| FORM-13 | Add mode: existing username (any case) flags `unique` error     | Uniqueness — Add              |
+| FORM-14 | Edit mode: keeping own username remains valid                   | Uniqueness — self-allow       |
+| FORM-15 | Edit mode: rename to another existing user flags `unique` error | Uniqueness — Edit collision   |
+| FORM-16 | Form revalidates when `users()` signal updates                  | Live revalidation             |
+
+**Uniqueness validator (`uniqueUsernameValidator`)** — `src/app/validators/unique-username.validator.spec.ts`:
+
+| #         | Description                                                      | Covers                  |
+| --------- | ---------------------------------------------------------------- | ----------------------- |
+| UNIQUE-01 | Empty / whitespace-only value → `null` (let `required` own it)   | Empty short-circuit     |
+| UNIQUE-02 | Unique value → `null`                                            | Happy path              |
+| UNIQUE-03 | Exact-case collision → `{ unique: true }`                        | Basic collision         |
+| UNIQUE-04 | Case + surrounding whitespace collision → `{ unique: true }`     | Case/trim normalisation |
+| UNIQUE-05 | Edit mode: `currentId` matches → `null`                          | Self-allow              |
+| UNIQUE-06 | Edit mode: collision against a different id → `{ unique: true }` | Self-allow scoped       |
 
 ### 3.3 Search computed signal
 

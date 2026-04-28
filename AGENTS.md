@@ -74,7 +74,7 @@ Don't introduce a third interface. Don't `as any` to paper over the split. See D
 
 **Services:** `@Injectable({ providedIn: 'root' })`. Services own all Firestore interaction — components never import `@angular/fire/firestore`. Mutations return Promises; reads return signals via `toSignal(obs, { initialValue: [] })` (initial value non-negotiable).
 
-**Forms:** Reactive only. Username validators: `required`, `minLength(2)`, `maxLength(50)`, `pattern(/^[a-zA-Z0-9_.-]+$/)` — these mirror the Firestore rule exactly. Trim usernames in the service, not the form.
+**Forms:** Reactive only. Username validators: `required`, `minLength(2)`, `maxLength(50)`, `pattern(/^[a-zA-Z0-9_.-]+$/)` — these mirror the Firestore rule exactly. Trim usernames in the service, not the form. Username is also checked for case-insensitive uniqueness against `UsersService.users()` via `uniqueUsernameValidator` (`src/app/validators/unique-username.validator.ts`); edit mode excludes the current user's own id. Enforcement is client-side only — see DEC-35.
 
 **SCSS:** `@use 'styles/tokens' as *;` (never `@import`). Tokens in `_tokens.scss`, mixins in `_mixins.scss`. BEM-ish nesting (`.users-page__row--disabled`). No hardcoded hex values — all colours via tokens (themed via `light-dark()`, DEC-31). Media queries use the `respond-to($bp)` mixin (DEC-32).
 
@@ -126,6 +126,7 @@ If a test fails because a rule rejects a write, the fix is in the client, not th
 - ❌ Don't ship the theme toggle without the inline `<head>` script in `index.html` — page will FOUC on first paint.
 - ❌ Don't use a JS-based `BreakpointObserver` for layout — CSS media queries via the `respond-to()` mixin handle it.
 - ❌ Don't render only one of (table, card grid) based on TS-detected width. Both go in the DOM, CSS controls visibility per breakpoint.
+- ❌ Don't enforce username uniqueness server-side (Firestore rule or Cloud Function). DEC-35 keeps it client-side; the race trade-off is documented there.
 
 ---
 
