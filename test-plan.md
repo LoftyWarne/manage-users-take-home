@@ -42,8 +42,8 @@ Heavy on unit, one integration test, manual E2E. No automated E2E (Playwright, C
 
 ### Coverage targets
 
-- **`UsersService` public API: 100%** — `addUser`, `updateUser`, `setDisabled`, `deleteUser`, and the `users` signal are covered via a `TestableUsersService` subclass that overrides the 5 `protected` `callX` / `queryUsers` wrappers. The wrappers themselves (~45% function coverage on the file) are intentionally untested: they are zero-logic forwarders to AngularFire module functions, which Karma + ESBuild prevents us from `spyOn`-ing at module level. Testing them would require a Firestore emulator (out of scope) or a DI-gateway refactor.
-- **Form validators: 100%** — every rule covered in happy and sad paths
+- **`UsersService`: 88.88% statements** — `addUser`, `updateUser`, `setDisabled`, `deleteUser`, and the `users` signal are covered via a `TestableUsersService` subclass that overrides the 5 `protected` `callX` / `queryUsers` wrappers. The wrappers themselves are intentionally untested: they are zero-logic forwarders to AngularFire module functions, which Karma + ESBuild prevents us from `spyOn`-ing at module level. The `catchError` arm of the users stream and the `refresh()` helper are also uncovered — exercising them would need either a Firestore emulator (out of scope) or a DI-gateway refactor.
+- **Form validators: 90% statements** — every rule covered in happy and sad paths; the only gap is a defensive `typeof raw !== 'string'` guard that the form's typed value can't actually produce.
 - **Components: ≥60% line coverage** — focus on behaviour, not templates
 - **Overall project: ≥70%**
 

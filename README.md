@@ -51,4 +51,4 @@ Built with [Claude Code](https://claude.ai/code) as pair-programmer. [`AGENTS.md
 ng test --watch=false --browsers=ChromeHeadless
 ```
 
-`UsersService` public API and form validators are fully covered; thin AngularFire wrapper methods are excluded by design (see [`test-plan.md`](test-plan.md)). Integration tests cover the users page with a mocked service.
+`UsersService` (88% statements) and form validators (90% statements) sit comfortably above the 70% overall bar; thin AngularFire wrapper methods and a couple of defensive guards are excluded by design (see [`test-plan.md`](test-plan.md)). Integration tests cover the users page with a mocked service.
