@@ -34,8 +34,8 @@
   &__header {
     display: flex;
     align-items: center;
-    gap: $spacing-md;
-    margin-bottom: $spacing-md;
+    gap: $space-md;
+    margin-bottom: $space-md;
 
     @include respond-to('mobile') {
       flex-wrap: wrap;
@@ -45,7 +45,7 @@
   &__controls-group {
     display: flex;
     align-items: center;
-    gap: $spacing-md;
+    gap: $space-md;
 
     @include respond-to('mobile') {
       flex: 1 1 100%;
@@ -152,7 +152,7 @@
     &-status {
       display: flex;
       align-items: center;
-      gap: $spacing-sm;
+      gap: $space-sm;
       margin-bottom: $space-xs;
     }
   }
